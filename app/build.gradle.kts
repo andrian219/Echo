@@ -91,6 +91,8 @@ android {
         // Haze falls back to a translucent scrim below that.
         minSdk = 26
         targetSdk = 36
+        // Echo is Indonesian-only; strip other locales from libraries too.
+        resConfigs("id")
         versionCode = rootProject.extra["bitchordVersionCode"] as Int
         versionName = rootProject.extra["bitchordVersionName"] as String
 

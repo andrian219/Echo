@@ -317,7 +317,6 @@ import com.music.bitchord.ui.components.TopBarDownloadButton
 import com.music.bitchord.ui.components.optimizedHazeEffect
 import com.music.bitchord.ui.components.topBarContentPadding
 import com.music.bitchord.ui.components.topBarHeight
-import com.music.bitchord.ui.components.AppLanguageDialog
 import com.music.bitchord.ui.components.TranslationLanguageDialog
 import com.music.bitchord.ui.components.HomeLayoutDialog
 import com.music.bitchord.ui.components.LyricsSourcesDialog
@@ -462,16 +461,11 @@ class MainActivity : AppCompatActivity() {
         super.attachBaseContext(wrapWithChosenLocale(newBase))
     }
 
-    private fun chosenLanguageTag(base: Context): String =
-        base.getSharedPreferences("bitchord_locale", Context.MODE_PRIVATE)
-            .getString("app_language_tag", null)
-            ?: AppCompatDelegate.getApplicationLocales().get(0)?.toLanguageTag()
-            ?: base.getSharedPreferences(
-                "androidx.appcompat.app.AppCompatDelegate",
-                Context.MODE_PRIVATE,
-            ).getString("application_locales", null)?.substringBefore(',')
-            // Echo defaults to Indonesian on a fresh install.
-            ?: "id"
+    // Echo ships Indonesian only: the default resources are Indonesian and
+    // no English resources are bundled, so every system locale falls back
+    // to Indonesian. The tag is pinned so a language picked in an older
+    // build cannot steer formatting or content language either.
+    private fun chosenLanguageTag(base: Context): String = "id"
 
     private fun wrapWithChosenLocale(base: Context): Context {
         val tag = chosenLanguageTag(base)
@@ -781,7 +775,6 @@ private fun BitChordApp(
     var librarySortMenuOpen by remember { mutableStateOf(false) }
     var showLyricsSources by remember { mutableStateOf(false) }
     var showHomeLayoutEditor by remember { mutableStateOf(false) }
-    var showAppLanguage by remember { mutableStateOf(false) }
     var showTranslationLanguage by remember { mutableStateOf(false) }
     var showAccountSelector by remember { mutableStateOf(false) }
     var showListenBrainzLogin by remember { mutableStateOf(false) }
@@ -3426,7 +3419,6 @@ private fun BitChordApp(
                                 onSources = { navigator.push(AppRoute.Sources) },
                                 onListenTogether = { navigator.push(AppRoute.ListenTogether) },
                                 onSpotifyCanvasAuth = { showSpotifyCanvasAuth = true },
-                                onAppLanguage = { showAppLanguage = true },
                                 onEditSignatureApi = { editingSignatureApi = true },
                                 onEditProxy = { showProxyEditor = true },
                                 onConfirmBitPerfect = { confirmBitPerfect = it },
@@ -6045,14 +6037,6 @@ private fun BitChordApp(
                     navigator.push(AppRoute.Settings)
                 },
                 onDismiss = { showAccountSelector = false },
-            )
-        }
-
-        if (showAppLanguage) {
-            BackHandler { showAppLanguage = false }
-            AppLanguageDialog(
-                hazeState = hazeState,
-                onDismiss = { showAppLanguage = false },
             )
         }
 
