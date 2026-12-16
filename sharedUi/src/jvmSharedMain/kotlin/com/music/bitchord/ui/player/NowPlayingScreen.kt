@@ -2558,7 +2558,7 @@ fun NowPlayingScreen(
                             )
                         }
                     },
-                    actions = playerActions,
+                    actions = {},
                     mainPane = { compact ->
                         LandscapeMainPane(
                             compact = compact,
@@ -4304,6 +4304,16 @@ fun NowPlayingScreen(
                             // local file or a finished download, whose star is the
                             // device's own Liked playlist and needs no account.
                             Row(verticalAlignment = Alignment.CenterVertically) {
+                                CircleGlyph(
+                                    icon = BitChordIcons.Queue,
+                                    contentDescription = stringResource(Res.string.up_next),
+                                    onClick = toggleQueue,
+                                    active = queueOpen,
+                                    showDisc = false,
+                                    iconSize = 25.dp,
+                                    activeTint = Color(0xFF1DB954),
+                                )
+                                Spacer(Modifier.width(8.dp))
                                 if (signedIn || song.localUri != null) {
                                     val liked = likeStatus == LikeStatus.LIKE
                                     CircleGlyph(
@@ -4761,7 +4771,6 @@ fun NowPlayingScreen(
                         )
                     }
                     }
-                    playerActions()
                     Spacer(Modifier.height(18.dp))
                     }
                     }

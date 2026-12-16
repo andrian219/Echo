@@ -70,7 +70,7 @@ jobs:
         ## Yang berubah
         - Sisa pengaturan mati dibersihkan: baris/kategori yang fiturnya sudah dihapus tidak lagi ditampilkan, termasuk "Tema pemutar" dan kategori "Performa".
         - Pemutar lebih mirip contoh Spotify: kartu lirik pindah ke bawah tombol kontrol, latar gradasi warna sampul cepat memudar ke hitam, sampul lebih lebar, tanda putar/jeda kelihatan jelas di lingkaran putih, judul lagu panjang bergeser rapi.
-        - Tombol bawah pemutar (lirik, output/headphone, antrean) tetap ada, tampilannya diselaraskan gaya Spotify.
+        - Baris tombol bawah pemutar dihapus; urutan pemutar sekarang sampul, judul/artis, bar kemajuan, tombol kontrol, bar pengatur suara, kartu lirik paling bawah. Antrean dibuka dari ikon antrean di samping judul lagu (atau geser sampul ke atas), lirik dari kartu lirik.
         - Kunci tanda tangan sekarang tetap: sesudah versi ini, update berikutnya bisa dipasang menimpa tanpa menghapus aplikasi dulu, data dan login tetap utuh.
 
         ## Cara pasang

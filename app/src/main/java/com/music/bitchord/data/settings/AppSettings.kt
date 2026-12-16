@@ -1154,6 +1154,7 @@ object AppSettings {
         highPerformanceMode.value = false
         playerTheme.value = PlayerTheme.DEFAULT
         signatureApiEnabled.value = false
+        hideVolumeBar.value = false
         updateEffectiveSpotifyCanvasSettings()
     }
 

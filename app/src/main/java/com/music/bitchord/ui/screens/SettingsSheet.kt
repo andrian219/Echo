@@ -1852,7 +1852,7 @@ fun SettingsScreen(
                 )
             }
             val hideVolumeBarTitle = stringResource(R.string.hide_volume_bar)
-            row(hideVolumeBarTitle, "volume", "player") {
+            if (false) row(hideVolumeBarTitle, "volume", "player") {
                 SettingsRow(
                     icon = SfIcons.VolumeOff,
                     title = hideVolumeBarTitle,
