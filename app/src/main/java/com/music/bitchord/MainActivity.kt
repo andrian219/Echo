@@ -8,6 +8,7 @@ import android.content.res.Configuration
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.LocaleList
 import android.view.KeyEvent
 import android.view.View
 import android.widget.Toast
@@ -17,6 +18,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.ContextCompat
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterExitState
@@ -451,6 +453,34 @@ internal fun <T> loadedWhole(songs: List<T>, continuation: String?): List<T> =
 
 
 class MainActivity : AppCompatActivity() {
+
+    // Per-app language (AppCompat/framework) stores the choice but does not
+    // apply it to resources on every device, so apply the chosen locale to
+    // the base context ourselves. The choice comes from our own prefs (written
+    // by AppLanguageDialog), falling back to AppCompat's stored locales so a
+    // language picked before this fix is honoured without re-selecting.
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(wrapWithChosenLocale(newBase))
+    }
+
+    private fun wrapWithChosenLocale(base: Context): Context {
+        val tag = base.getSharedPreferences("bitchord_locale", Context.MODE_PRIVATE)
+            .getString("app_language_tag", null)
+            ?: AppCompatDelegate.getApplicationLocales().get(0)?.toLanguageTag()
+            ?: base.getSharedPreferences(
+                "androidx.appcompat.app.AppCompatDelegate",
+                Context.MODE_PRIVATE,
+            ).getString("application_locales", null)?.substringBefore(',')
+            ?: return base
+        if (tag.isBlank()) return base
+        val locale = Locale.forLanguageTag(tag)
+        Locale.setDefault(locale)
+        val config = Configuration(base.resources.configuration)
+        config.setLocales(LocaleList(locale))
+        config.setLocale(locale)
+        return base.createConfigurationContext(config)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()

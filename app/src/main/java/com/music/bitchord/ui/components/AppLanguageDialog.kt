@@ -1,5 +1,7 @@
 package com.music.bitchord.ui.components
 
+import android.app.Activity
+import android.content.Context
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -111,6 +113,7 @@ fun AppLanguageDialog(
     modifier: Modifier = Modifier,
 ) {
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
+    val context = LocalContext.current
 
     // Ten quick taps on the title swap this dialog for the tester-code field.
     // Hidden because it only matters to testers on phones the auth service
@@ -210,10 +213,19 @@ fun AppLanguageDialog(
                         language = language,
                         selected = com.music.bitchord.data.LocaleTags.normalizeAppTag(language.tag) == currentLanguage,
                         onClick = {
+                            // Persist for MainActivity.attachBaseContext, which
+                            // applies the locale itself; AppCompat/framework
+                            // per-app language alone does not reach resources
+                            // on every device.
+                            context.getSharedPreferences("bitchord_locale", Context.MODE_PRIVATE)
+                                .edit()
+                                .putString("app_language_tag", language.tag)
+                                .apply()
                             AppCompatDelegate.setApplicationLocales(
                                 LocaleListCompat.forLanguageTags(language.tag),
                             )
                             onDismiss()
+                            (context as? Activity)?.recreate()
                         },
                     )
                 }
