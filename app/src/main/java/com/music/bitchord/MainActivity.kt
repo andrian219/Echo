@@ -470,7 +470,8 @@ class MainActivity : AppCompatActivity() {
                 "androidx.appcompat.app.AppCompatDelegate",
                 Context.MODE_PRIVATE,
             ).getString("application_locales", null)?.substringBefore(',')
-            ?: return base
+            // Echo defaults to Indonesian on a fresh install.
+            ?: "id"
         if (tag.isBlank()) return base
         val locale = Locale.forLanguageTag(tag)
         Locale.setDefault(locale)
