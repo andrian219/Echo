@@ -120,6 +120,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalDensity
@@ -462,8 +463,8 @@ class MainActivity : AppCompatActivity() {
         super.attachBaseContext(wrapWithChosenLocale(newBase))
     }
 
-    private fun wrapWithChosenLocale(base: Context): Context {
-        val tag = base.getSharedPreferences("bitchord_locale", Context.MODE_PRIVATE)
+    private fun chosenLanguageTag(base: Context): String =
+        base.getSharedPreferences("bitchord_locale", Context.MODE_PRIVATE)
             .getString("app_language_tag", null)
             ?: AppCompatDelegate.getApplicationLocales().get(0)?.toLanguageTag()
             ?: base.getSharedPreferences(
@@ -472,6 +473,9 @@ class MainActivity : AppCompatActivity() {
             ).getString("application_locales", null)?.substringBefore(',')
             // Echo defaults to Indonesian on a fresh install.
             ?: "id"
+
+    private fun wrapWithChosenLocale(base: Context): Context {
+        val tag = chosenLanguageTag(base)
         if (tag.isBlank()) return base
         val locale = Locale.forLanguageTag(tag)
         Locale.setDefault(locale)
@@ -489,7 +493,12 @@ class MainActivity : AppCompatActivity() {
         PlayerDeepLink.consume(intent)
         // Likewise for a link tapped or shared from another app — see [MusicLink].
         MusicLink.consume(intent)
+        val localizedContext = wrapWithChosenLocale(this)
         setContent {
+          CompositionLocalProvider(
+            LocalContext provides localizedContext,
+            LocalConfiguration provides localizedContext.resources.configuration,
+          ) {
             val theme by AppSettings.themeMode.collectAsStateWithLifecycle()
             val appFont by AppSettings.appFont.collectAsStateWithLifecycle()
             val highPerformance by AppSettings.highPerformanceMode.collectAsStateWithLifecycle()
@@ -549,6 +558,7 @@ class MainActivity : AppCompatActivity() {
                 }
                 }
             }
+          }
         }
     }
 

@@ -55,7 +55,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
@@ -75,22 +74,16 @@ import com.music.bitchord.sharedui.resources.ic_google_g
 import com.music.bitchord.sharedui.resources.ic_logo
 import org.jetbrains.compose.resources.painterResource
 import com.music.bitchord.ui.icons.BitChordIcons
-import com.music.bitchord.ui.player.MeshGradientBackground
-import com.music.bitchord.ui.player.MESH_CYCLE_MILLIS
-import com.music.bitchord.ui.player.MeshPalette
-import com.music.bitchord.ui.player.WelcomeMeshPalettes
-import com.music.bitchord.ui.player.cyclingMeshPalette
 
 /**
- * The two welcome pages: a name for Listen Together, then the YouTube sign-in.
+ * The two welcome pages: a name, then the YouTube sign-in.
  *
  * Shown once — to new installs and, because the flag it sets is new, to anyone
  * updating from a build without it. The second page is skipped for an account
  * that is already signed in; asking somebody to connect what is connected
  * reads as the app having forgotten them.
  *
- * Always drawn dark, whatever the theme, for the same reason Replay is: the
- * mesh is colour, and white type is what sits on colour.
+ * Always drawn in Echo's Spotify-style charcoal, whatever the theme.
  */
 @Composable
 fun OnboardingScreen(
@@ -114,40 +107,15 @@ fun OnboardingScreen(
         if (signedIn && page == PAGE_CONNECT) onFinish()
     }
 
-    // The mesh never settles on one palette: each crossfade is as long as the
-    // hold, so one runs straight into the next.
-    val palette = cyclingMeshPalette(if (page == PAGE_NAME) WelcomeMeshPalettes else ConnectPalettes)
-
     Box(
         modifier
             .fillMaxSize()
-            .background(Color.Black)
+            .background(Color(0xFF121212))
             // Swallows every touch the pages don't, so nothing reaches the app
             // laid out underneath — and a tap on the backdrop puts the keyboard
             // away, which is where a thumb goes to dismiss one.
             .pointerInput(Unit) { detectTapGestures { focusManager.clearFocus() } },
     ) {
-        MeshGradientBackground(
-            palette = palette,
-            trackKey = page,
-            continuous = true,
-            driftMillis = 6_000,
-            colorFadeMillis = MESH_CYCLE_MILLIS,
-        )
-        // The mesh carries its own light scrim for a player's controls; two
-        // full-width buttons and a paragraph want the foot of it a shade deeper.
-        Box(
-            Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        0f to Color.Black.copy(alpha = 0.05f),
-                        0.55f to Color.Transparent,
-                        1f to Color.Black.copy(alpha = 0.45f),
-                    ),
-                ),
-        )
-
         AnimatedContent(
             targetState = page,
             transitionSpec = {
@@ -330,7 +298,7 @@ private fun NameField(value: String, onValueChange: (String) -> Unit, onDone: ()
             .fillMaxWidth()
             .height(64.dp)
             .clip(CircleShape)
-            .background(Color.White.copy(alpha = 0.14f))
+            .background(Color(0xFF282828))
             .padding(horizontal = 24.dp),
         contentAlignment = Alignment.CenterStart,
     ) {
@@ -347,7 +315,7 @@ private fun NameField(value: String, onValueChange: (String) -> Unit, onDone: ()
             onValueChange = onValueChange,
             singleLine = true,
             textStyle = style,
-            cursorBrush = SolidColor(Color.White),
+            cursorBrush = SolidColor(Color(0xFF1DB954)),
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.Words,
                 autoCorrectEnabled = false,
@@ -360,9 +328,9 @@ private fun NameField(value: String, onValueChange: (String) -> Unit, onDone: ()
 }
 
 /**
- * A full-width capsule. Primary is white on the mesh, the way Apple Music's
- * own welcome sheet does it; secondary is the same shape in frosted white, so
- * the pair reads as a choice rather than a button and an afterthought.
+ * A full-width capsule. Primary is Spotify green with black type; secondary
+ * is the same shape in charcoal surface, so the pair reads as a choice
+ * rather than a button and an afterthought.
  */
 @Composable
 private fun PillButton(
@@ -386,7 +354,7 @@ private fun PillButton(
                 this.alpha = alpha
             }
             .clip(CircleShape)
-            .background(if (primary) Color.White else Color.White.copy(alpha = 0.16f))
+            .background(if (primary) Color(0xFF1DB954) else Color(0xFF282828))
             .clickable(
                 interactionSource = interaction,
                 indication = null,
@@ -418,7 +386,7 @@ private fun BackButton(onClick: () -> Unit) {
         Modifier
             .size(40.dp)
             .clip(CircleShape)
-            .background(Color.White.copy(alpha = 0.16f))
+            .background(Color(0xFF282828))
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
@@ -436,13 +404,5 @@ private fun BackButton(onClick: () -> Unit) {
 private const val PAGE_NAME = 0
 private const val PAGE_CONNECT = 1
 
-/** Long enough for a full name; the party server keeps the first 80. */
+/** Long enough for a full name. */
 private const val NAME_LIMIT = 40
-
-/** The account page keeps leaning into YouTube's red while it moves. */
-private val ConnectPalettes = listOf(
-    MeshPalette(listOf(Color(0xFFFF1E3C), Color(0xFFC2185B), Color(0xFFFF8F3D), Color(0xFF4A1C8C))),
-    MeshPalette(listOf(Color(0xFFE53935), Color(0xFFFF6E40), Color(0xFFAD1457), Color(0xFF311B92))),
-    MeshPalette(listOf(Color(0xFFFF3D00), Color(0xFFD81B60), Color(0xFF8E24AA), Color(0xFFB71C1C))),
-    MeshPalette(listOf(Color(0xFFF50057), Color(0xFFFF9100), Color(0xFFC51162), Color(0xFF4527A0))),
-)

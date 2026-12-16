@@ -110,6 +110,16 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
         // Full tag (zh-Hant / zh-Hans preserved); Innertube maps to hl/gl.
         Innertube.appLanguage = { AppCompatDelegate.getApplicationLocales().get(0)?.toLanguageTag() }
         migrateScriptOnlyAppLocale()
+        // Echo defaults to Indonesian: if no per-app language was ever stored,
+        // store the chosen/default tag so AppCompat and the framework agree
+        // with MainActivity's own locale wrap instead of the system locale.
+        if (AppCompatDelegate.getApplicationLocales().isEmpty) {
+            val stored = getSharedPreferences("bitchord_locale", MODE_PRIVATE)
+                .getString("app_language_tag", null)
+            AppCompatDelegate.setApplicationLocales(
+                androidx.core.os.LocaleListCompat.forLanguageTags(stored ?: "id"),
+            )
+        }
         LyricsTranslation.cacheDir = cacheDir
         // PlaybackService shares this process, so seeding the cookie here means
         // stream resolution is authenticated from the first play onwards.

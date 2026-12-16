@@ -248,26 +248,21 @@ fun FloatingBottomBar(
         lastHapticTab = selectedIndex
     }
 
-    Box(
+    Column(
         modifier = modifier
-            .windowInsetsPadding(floatingBarInsets)
-            .padding(horizontal = NAV_BAR_GUTTER)
-            .padding(bottom = NAV_BAR_LIFT)
             .fillMaxWidth()
-            .clip(pillShape)
-            .then(
-                if (reduceDynamicBlur) {
-                    Modifier.background(container)
-                } else if (useGlass) {
-                    Modifier.liquidGlass(shape = pillShape)
-                } else {
-                    Modifier.optimizedHazeEffect(
-                        state = hazeState,
-                        style = HazeMaterials.regular(container),
-                    )
-                },
-            )
-            .border(GLASS_EDGE_WIDTH, GLASS_EDGE_COLOR, pillShape)
+            .background(Color.Black),
+    ) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(0.5.dp)
+                .background(Color.White.copy(alpha = 0.12f)),
+        )
+    Box(
+        modifier = Modifier
+            .windowInsetsPadding(floatingBarInsets)
+            .fillMaxWidth()
             .padding(horizontal = PILL_INSET, vertical = PILL_INSET),
     ) {
         if (tabWidthPx > 0f) {
@@ -286,7 +281,7 @@ fun FloatingBottomBar(
                         scaleY = 1f - lag * STRETCH * SQUASH
                     }
                     .clip(pillShape)
-                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)),
+                    .background(Color.White.copy(alpha = 0.08f)),
             )
         }
 
@@ -343,8 +338,7 @@ fun FloatingBottomBar(
             // contrast against it. Glass mode reads luminance off the surface
             // color instead and picks pure black or white, same as the tint
             // Echo's floating nav bar uses for its own liquid glass.
-            val glassTint = glassContentColor()
-            val adaptiveTint = if (useGlass) glassTint else null
+            val adaptiveTint: Color? = null
             tabs.forEachIndexed { index, tab ->
                 BottomBarItem(
                     tab = tab,
@@ -358,6 +352,7 @@ fun FloatingBottomBar(
                 )
             }
         }
+    }
     }
 }
 
@@ -383,9 +378,9 @@ private fun BottomBarItem(
     val haptics = rememberHaptics()
     val tint by animateColorAsState(
         targetValue = if (selected) {
-            selectedTint ?: MaterialTheme.colorScheme.primary
+            selectedTint ?: Color(0xFF1DB954)
         } else {
-            unselectedTint ?: MaterialTheme.colorScheme.onSurfaceVariant
+            unselectedTint ?: Color(0xFFB3B3B3)
         },
         animationSpec = tween(200),
         label = "tabTint",

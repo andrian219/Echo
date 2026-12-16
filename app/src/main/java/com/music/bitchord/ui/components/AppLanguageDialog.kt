@@ -2,6 +2,7 @@ package com.music.bitchord.ui.components
 
 import android.app.Activity
 import android.content.Context
+import android.content.ContextWrapper
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -208,7 +209,9 @@ fun AppLanguageDialog(
                                 LocaleListCompat.forLanguageTags(language.tag),
                             )
                             onDismiss()
-                            (context as? Activity)?.recreate()
+                            generateSequence(context) { (it as? ContextWrapper)?.baseContext }
+                                .filterIsInstance<Activity>()
+                                .firstOrNull()?.recreate()
                         },
                     )
                 }
