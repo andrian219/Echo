@@ -90,7 +90,7 @@ enum class SourceKind(
      * one — same protocol as [MODULE], served by the same [ModuleSource].
      */
     CUSTOM_MODULE(
-        label = "Custom module",
+        label = "Modul kustom",
         detail = "Your own compatible module index. Tried before the built-in one.",
         labels = listOf("FLAC", "Lossless", "Hi-Res", "Plugins"),
         needsServer = true,
@@ -118,7 +118,7 @@ enum class SourceKind(
      * which loses an entry whose kind it cannot resolve.
      */
     MODULE(
-        label = "Module source",
+        label = "Sumber modul",
         detail = "A URL to a compatible module index. Modules are JS plugins that " +
             "can search and stream from services like Tidal, Qobuz, Apple Music and more.",
         labels = listOf("FLAC", "Lossless", "Hi-Res", "Plugins"),

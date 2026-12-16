@@ -126,10 +126,10 @@ object Backup {
     @OptIn(ExperimentalSerializationApi::class)
     suspend fun readFrom(input: InputStream): Summary = withContext(Dispatchers.IO) {
         val file = runCatching { json.decodeFromStream(BackupFile.serializer(), input) }
-            .getOrElse { error("That doesn't look like a BitChord backup") }
+            .getOrElse { error("Berkas itu sepertinya bukan cadangan Echo") }
         require(file.app == APP_TAG) { "That backup is from another app" }
         require(file.version <= SCHEMA_VERSION) {
-            "That backup was written by a newer version of BitChord"
+            "Cadangan itu dibuat oleh Echo versi yang lebih baru"
         }
 
         ListeningStats.importAll(file.listening)

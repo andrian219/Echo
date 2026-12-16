@@ -166,7 +166,7 @@ fun AccountChannelDialog(
             // and picking there means the session is read from a page already
             // showing the chosen channel rather than assembled from ids.
             AlertAction(
-                label = "Choose in YouTube Music",
+                label = "Pilih di YouTube Music",
                 emphasised = channels.isEmpty(),
                 onClick = onChooseInYouTube,
             )

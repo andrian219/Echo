@@ -1,8 +1,5 @@
 package com.music.bitchord.playback.karaoke
 
-import ai.onnxruntime.OnnxTensor
-import ai.onnxruntime.OrtEnvironment
-import ai.onnxruntime.OrtSession
 import com.music.bitchord.playback.smart.AnalysisLog
 import java.io.File
 import java.nio.ByteBuffer
@@ -43,86 +40,10 @@ class StemSeparator(
     /** The stems of one segment, and how long working them out took (for the device check). */
     class Result(val stems: Stems, val millis: Long)
 
-    @Volatile private var session: OrtSession? = null
-    private val lock = Any()
+    fun close() = Unit
 
-    private fun session(): OrtSession? {
-        session?.let { return it }
-        synchronized(lock) {
-            session?.let { return it }
-            return runCatching {
-                val path = File(modelPath()).absolutePath
-                // Same fallback as the Automix trackers, for the same reduced Android runtime.
-                runCatching { open(path, OrtSession.SessionOptions.OptLevel.ALL_OPT) }
-                    .recoverCatching {
-                        AnalysisLog.warn("Stem model failed at ALL_OPT; retrying at BASIC_OPT", it)
-                        open(path, OrtSession.SessionOptions.OptLevel.BASIC_OPT)
-                    }
-                    .getOrThrow()
-                    .also { session = it }
-            }.onFailure { AnalysisLog.warn("Stem model unavailable", it) }.getOrNull()
-        }
-    }
-
-    private fun open(path: String, level: OrtSession.SessionOptions.OptLevel): OrtSession {
-        val options = OrtSession.SessionOptions().apply {
-            setIntraOpNumThreads(threads)
-            setOptimizationLevel(level)
-            // Without the arena a segment peaks at ~0.85 GB on a phone rather than ~1.6 GB,
-            // for about a sixth more time.
-            setCPUArenaAllocator(false)
-            setMemoryPatternOptimization(false)
-        }
-        return OrtEnvironment.getEnvironment().createSession(path, options)
-    }
-
-    /** Lets the model go, with the memory it holds. The next [separate] opens it again. */
-    fun close() {
-        synchronized(lock) {
-            runCatching { session?.close() }
-            session = null
-        }
-    }
-
-    /**
-     * The stems of planar stereo at [RATE], at most [SEGMENT_SAMPLES] long (shorter is
-     * zero-padded, as at a track's end), or null when the model can't run.
-     */
-    fun separate(left: FloatArray, right: FloatArray): Result? {
-        require(left.size == right.size && left.size in 1..SEGMENT_SAMPLES)
-        val active = session() ?: return null
-        val started = System.currentTimeMillis()
-        return runCatching {
-            val input = ByteBuffer.allocateDirect(4 * BINS * FRAMES * Float.SIZE_BYTES).order(ByteOrder.nativeOrder())
-            val spectrum = input.asFloatBuffer()
-            spectrumOf(left, 0, spectrum)
-            spectrumOf(right, 1, spectrum)
-            var sum = 0.0
-            val count = 4 * BINS * FRAMES
-            for (i in 0 until count) sum += spectrum.get(i)
-            val mean = (sum / count).toFloat()
-            var squares = 0.0
-            for (i in 0 until count) {
-                val d = spectrum.get(i) - mean
-                squares += d * d
-            }
-            val std = sqrt(squares / (count - 1)).toFloat()
-            val scale = 1f / (1e-5f + std)
-            for (i in 0 until count) spectrum.put(i, (spectrum.get(i) - mean) * scale)
-
-            val shape = longArrayOf(1, 4, BINS.toLong(), FRAMES.toLong())
-            OnnxTensor.createTensor(OrtEnvironment.getEnvironment(), input.asFloatBuffer(), shape).use { tensor ->
-                active.run(mapOf(active.inputNames.first() to tensor)).use { outputs ->
-                    val out = (outputs.get(0) as OnnxTensor).floatBuffer
-                    val frames = (left.size - 1) / HOP + 1
-                    val stems = sharesOf(out, mean, std, frames)
-                    Result(stems, System.currentTimeMillis() - started).also {
-                        AnalysisLog.warn("stems ${left.size} samples in ${it.millis}ms")
-                    }
-                }
-            }
-        }.onFailure { AnalysisLog.warn("Stem separation failed", it) }.getOrNull()
-    }
+    // Echo: the karaoke stem model was removed; separation always declines.
+    fun separate(left: FloatArray, right: FloatArray): Result? = null
 
     /** One channel's STFT into input channels `2c` (real) and `2c + 1` (imaginary). */
     private fun spectrumOf(samples: FloatArray, channel: Int, into: java.nio.FloatBuffer) {

@@ -1,3 +1,12 @@
+# Echo
+
+Salinan pribadi BitChord untuk Riel (repo privat): tampang gaya Spotify,
+Bahasa Indonesia penuh, arm64 saja, tanpa video/canvas/blur/automix/Cast/
+listen-together/modul TV-WearOS-web. Lisensi GPL-3.0 dan hak cipta asli
+tetap utuh; README asli BitChord ada di bawah ini.
+
+---
+
 <div align="center">
 
 <br/>

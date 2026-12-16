@@ -1103,6 +1103,7 @@ object AppSettings {
             likedTitle = context.getString(com.music.bitchord.R.string.auto_liked),
         )
         readAll()
+        applyEchoLocks()
         watchConnection(context)
     }
 
@@ -1120,6 +1121,38 @@ object AppSettings {
     fun reload() {
         if (!this::prefs.isInitialized) return
         readAll()
+        applyEchoLocks()
+    }
+
+    /**
+     * Echo's fixed choices, applied over whatever an older install stored:
+     * dark Spotify-style skin, no glass/blur, no animated canvas or video,
+     * no automix/DSP/karaoke, no listen-together button, music-only home
+     * with the speed-dial grid. The matching settings rows are hidden.
+     */
+    private fun applyEchoLocks() {
+        themeMode.value = ThemeMode.DARK
+        appFont.value = AppFont.LEGACY
+        reduceDynamicBlur.value = true
+        liquidGlass.value = false
+        glassPerformance.value = false
+        progressiveBlur.value = false
+        lyricsBlur.value = false
+        disableBlendEffects.value = true
+        animatedCanvas.value = false
+        disableArtistVideo.value = true
+        disableSpotifyCanvas.value = true
+        fullBleedArtwork.value = false
+        smartFadeEnabled.value = false
+        spatialAudio.value = false
+        equalizerEnabled.value = false
+        karaokeFeature.value = false
+        showListenTogetherButton.value = false
+        preferMusicOnly.value = true
+        hideHomeVideos.value = true
+        homeSpeedDial.value = true
+        highPerformanceMode.value = false
+        updateEffectiveSpotifyCanvasSettings()
     }
 
     /**

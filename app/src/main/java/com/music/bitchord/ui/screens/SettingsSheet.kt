@@ -2,7 +2,6 @@ package com.music.bitchord.ui.screens
 
 import com.music.bitchord.ui.icons.BitChordIcons
 import com.music.bitchord.ui.icons.SfIcons
-import com.music.bitchord.wear.WatchInstaller
 import android.content.Context
 import androidx.annotation.StringRes
 import android.content.Intent
@@ -208,7 +207,6 @@ fun SettingsScreen(
     onTranslationLanguage: () -> Unit,
     onSources: () -> Unit,
     onListenTogether: () -> Unit,
-    onWearOs: () -> Unit,
     onSpotifyCanvasAuth: () -> Unit,
     onAppLanguage: () -> Unit,
     onEditSignatureApi: () -> Unit,
@@ -449,7 +447,6 @@ fun SettingsScreen(
     val search = SettingsSearch(if (section == null) searchQuery else "", inPage = section != null)
     val searching = section == null && searchQuery.isNotBlank()
     fun shows(category: SettingsCategory) = section == category || searching
-    val watchAvailable = remember { WatchInstaller.available(context) }
 
     // What is left after a keystroke is a different list, and the offset the
     // last one was scrolled to means nothing in it.
@@ -512,7 +509,7 @@ fun SettingsScreen(
                 // five signed-in people, and being signed in is the whole of what
                 // the row needs before it will do anything.
                 val listenTogetherTitle = stringResource(R.string.listen_together)
-                row(listenTogetherTitle, "jam", "party", "sync", "friends") {
+                if (false) row(listenTogetherTitle, "jam", "party", "sync", "friends") {
                     SettingsRow(
                         icon = SfIcons.Groups,
                         title = listenTogetherTitle,
@@ -619,11 +616,6 @@ fun SettingsScreen(
             // when their rows answer here instead (below).
             if (!searching) {
                 SettingsCategoryList(onOpen = onOpenSection)
-                if (watchAvailable) {
-                    SettingsGroup {
-                        WearOsSettingsRow(onClick = onWearOs)
-                    }
-                }
             }
         }
 
@@ -839,7 +831,7 @@ fun SettingsScreen(
             val automixTitle = stringResource(R.string.automix)
             val artTransitionTitle = stringResource(R.string.automix_art_transition)
             val miniArtTransitionTitle = stringResource(R.string.automix_mini_art_transition)
-            row(
+            if (false) row(
                 automixTitle, "crossfade", "smart fade", "mix", "beta",
                 artTransitionTitle.takeIf { smartFade }, miniArtTransitionTitle.takeIf { smartFade },
             ) {
@@ -885,7 +877,7 @@ fun SettingsScreen(
             // plays, which only a fast one keeps up with, and it runs hot doing it. Turning
             // it on says so first; turning it off needs no warning.
             val karaokeTitle = stringResource(R.string.karaoke_setting)
-            row(karaokeTitle, "karaoke", "sing", "stems", "vocals", "beta") {
+            if (false) row(karaokeTitle, "karaoke", "sing", "stems", "vocals", "beta") {
                 val karaokeFeature by AppSettings.karaokeFeature.collectAsStateWithLifecycle()
                 val karaokeUnsupported by com.music.bitchord.playback.karaoke.KaraokeDevice.unsupported
                     .collectAsStateWithLifecycle()
@@ -908,7 +900,7 @@ fun SettingsScreen(
             // lets them be fetched ahead of time, retried after a failure, or
             // removed to free the space.
             val automixModelTitle = stringResource(R.string.automix_model)
-            row(automixModelTitle, "automix", "karaoke", "model", "download", "storage", "free space") {
+            if (false) row(automixModelTitle, "automix", "karaoke", "model", "download", "storage", "free space") {
                 val modelMb = (AutomixModels.totalBytes / 1_000_000).toInt()
                 when (val model = automixModels) {
                     is AutomixModels.State.Downloading -> SettingsRow(
@@ -962,7 +954,7 @@ fun SettingsScreen(
                 }
             }
             val automixPerformanceTitle = stringResource(R.string.automix_performance)
-            row(automixPerformanceTitle, "cpu", "battery") {
+            if (false) row(automixPerformanceTitle, "cpu", "battery") {
                 BypassedByBitPerfect(bitPerfectReady) {
                     SettingsRow(
                         icon = SfIcons.Tune,
@@ -1047,7 +1039,7 @@ fun SettingsScreen(
                 )
             }
             val spatialAudioTitle = stringResource(R.string.spatial_audio)
-            row(spatialAudioTitle, "surround", "3d") {
+            if (false) row(spatialAudioTitle, "surround", "3d") {
                 BypassedByBitPerfect(bitPerfectReady) {
                     SettingsRow(
                         icon = SfIcons.SurroundSound,
@@ -1080,7 +1072,7 @@ fun SettingsScreen(
             // keeps its row — but one level in, at the foot of the equaliser
             // screen, rather than as a second equaliser entry alongside ours.
             val equalizerTitle = stringResource(R.string.equalizer)
-            row(equalizerTitle, "eq", "bass", "treble") {
+            if (false) row(equalizerTitle, "eq", "bass", "treble") {
                 BypassedByBitPerfect(bitPerfectReady) {
                     SettingsRow(
                         icon = SfIcons.Tune,
@@ -1103,7 +1095,7 @@ fun SettingsScreen(
                 )
             }
             val speedDialTitle = stringResource(R.string.speed_dial)
-            row(speedDialTitle, "speed dial", "listen again", "most played", "grid", "home", "feed") {
+            if (false) row(speedDialTitle, "speed dial", "listen again", "most played", "grid", "home", "feed") {
                 SettingsRow(
                     icon = SfIcons.Apps,
                     title = speedDialTitle,
@@ -1118,7 +1110,7 @@ fun SettingsScreen(
                 )
             }
             val replaceVideosTitle = stringResource(R.string.prefer_music_only)
-            row(replaceVideosTitle, "video", "audio", "music video", "convert", "song", "replace", "track") {
+            if (false) row(replaceVideosTitle, "video", "audio", "music video", "convert", "song", "replace", "track") {
                 SettingsRow(
                     icon = SfIcons.Video,
                     title = replaceVideosTitle,
@@ -1147,7 +1139,7 @@ fun SettingsScreen(
                 )
             }
             val hideHomeVideosTitle = stringResource(R.string.hide_home_videos)
-            row(hideHomeVideosTitle, "video", "music video", "feed", "home") {
+            if (false) row(hideHomeVideosTitle, "video", "music video", "feed", "home") {
                 SettingsRow(
                     icon = SfIcons.VisibilityOff,
                     title = hideHomeVideosTitle,
@@ -1204,7 +1196,7 @@ fun SettingsScreen(
                 )
             }
             val squareVideoThumbnailsTitle = stringResource(R.string.square_video_thumbnails)
-            row(squareVideoThumbnailsTitle, "video", "thumbnail", "cover", "artwork", "player") {
+            if (false) row(squareVideoThumbnailsTitle, "video", "thumbnail", "cover", "artwork", "player") {
                 SettingsRow(
                     icon = SfIcons.Apps,
                     title = squareVideoThumbnailsTitle,
@@ -1222,7 +1214,7 @@ fun SettingsScreen(
 
         if (shows(SettingsCategory.APPEARANCE)) SearchableSettingsGroup(search, header = stringResource(R.string.appearance)) {
             val themeTitle = stringResource(R.string.theme)
-            row(themeTitle, "dark mode", "light mode") {
+            if (false) row(themeTitle, "dark mode", "light mode") {
                 SettingsRow(icon = Icons.Rounded.Brightness4, title = themeTitle)
                 SegmentedControl(
                     options = ThemeMode.entries.map { it.localizedLabel() },
@@ -1232,7 +1224,7 @@ fun SettingsScreen(
                 )
             }
             val fontTitle = stringResource(R.string.font)
-            row(fontTitle, "typeface", "sf pro", "legacy") {
+            if (false) row(fontTitle, "typeface", "sf pro", "legacy") {
                 SettingsRow(
                     icon = SfIcons.Font,
                     title = fontTitle,
@@ -1257,7 +1249,7 @@ fun SettingsScreen(
                 )
             }
             val reduceDynamicBlurTitle = stringResource(R.string.reduce_dynamic_blur)
-            row(reduceDynamicBlurTitle, "blur", "performance") {
+            if (false) row(reduceDynamicBlurTitle, "blur", "performance") {
                 SettingsRow(
                     icon = SfIcons.BlurOff,
                     title = reduceDynamicBlurTitle,
@@ -1272,7 +1264,7 @@ fun SettingsScreen(
                 )
             }
             val disableBlendEffectsTitle = stringResource(R.string.disable_blend_effects)
-            row(disableBlendEffectsTitle, "blend", "blending", "colour", "color", "tint", "player", "menu") {
+            if (false) row(disableBlendEffectsTitle, "blend", "blending", "colour", "color", "tint", "player", "menu") {
                 SettingsRow(
                     icon = SfIcons.Gradient,
                     title = disableBlendEffectsTitle,
@@ -1287,7 +1279,7 @@ fun SettingsScreen(
                 )
             }
             val liquidGlassTitle = stringResource(R.string.liquid_glass)
-            row(liquidGlassTitle, "glass", "blur") {
+            if (false) row(liquidGlassTitle, "glass", "blur") {
                 SettingsRow(
                     icon = SfIcons.AutoAwesome,
                     title = liquidGlassTitle,
@@ -1315,7 +1307,7 @@ fun SettingsScreen(
             // frames of its own. Reduce dynamic blur turns it off.
             if (liquidGlass && liquidGlassSupported) {
                 val glassPerformanceTitle = stringResource(R.string.glass_performance)
-                row(glassPerformanceTitle, "glass", "performance", "refraction", "frosted", "lag", divided = false) {
+                if (false) row(glassPerformanceTitle, "glass", "performance", "refraction", "frosted", "lag", divided = false) {
                     SettingsSubRow(
                         title = glassPerformanceTitle,
                         checked = glassPerformance,
@@ -1323,7 +1315,7 @@ fun SettingsScreen(
                     )
                 }
                 val progressiveBlurTitle = stringResource(R.string.progressive_blur)
-                row(progressiveBlurTitle, "blur", "status bar", "top", divided = false) {
+                if (false) row(progressiveBlurTitle, "blur", "status bar", "top", divided = false) {
                     SettingsSubRow(
                         title = progressiveBlurTitle,
                         checked = progressiveBlur,
@@ -1337,7 +1329,7 @@ fun SettingsScreen(
             // honour it — see [fullBleedArtworkAvailable].
             if (fullBleedArtworkAvailable(windowWidth)) {
                 val fullScreenCoverArtTitle = stringResource(R.string.full_screen_cover_art)
-                row(fullScreenCoverArtTitle, "artwork", "player") {
+                if (false) row(fullScreenCoverArtTitle, "artwork", "player") {
                     SettingsRow(
                         icon = SfIcons.Fullscreen,
                         title = fullScreenCoverArtTitle,
@@ -1403,7 +1395,7 @@ fun SettingsScreen(
             // Carries the keywords of the rows that only appear once it is on,
             // so searching "spotify" with animated covers switched off turns up
             // the switch that brings the Spotify row back rather than nothing.
-            row(animatedCoverArtTitle, "canvas", "video", "spotify") {
+            if (false) row(animatedCoverArtTitle, "canvas", "video", "spotify") {
                 SettingsRow(
                     icon = SfIcons.Animation,
                     title = animatedCoverArtTitle,
@@ -1418,7 +1410,7 @@ fun SettingsScreen(
                 )
             }
             val disableArtistVideoTitle = stringResource(R.string.disable_artist_video)
-            row(disableArtistVideoTitle, "artist", "video", "motion") {
+            if (false) row(disableArtistVideoTitle, "artist", "video", "motion") {
                 SettingsRow(
                     icon = SfIcons.Video,
                     title = disableArtistVideoTitle,
@@ -1439,7 +1431,7 @@ fun SettingsScreen(
             // that cost repeated on every loop — see AppSettings.canvasOverCellular.
             if (animatedCanvas) {
                 val coverCellularTitle = stringResource(R.string.animated_cover_cellular)
-                row(coverCellularTitle, "canvas", "cellular", divided = false) {
+                if (false) row(coverCellularTitle, "canvas", "cellular", divided = false) {
                     SettingsSubRow(
                         title = coverCellularTitle,
                         checked = canvasOverCellular,
@@ -1449,7 +1441,7 @@ fun SettingsScreen(
             }
             if (animatedCanvas) {
                 val spotifyCanvasTitle = stringResource(R.string.integrate_spotify_canvas)
-                row(spotifyCanvasTitle, "spotify", "canvas", divided = false) {
+                if (false) row(spotifyCanvasTitle, "spotify", "canvas", divided = false) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -1538,7 +1530,7 @@ fun SettingsScreen(
             // connection — which is the part worth being able to narrow.
             if (syncedLyrics) {
                 val lyricsBlurTitle = stringResource(R.string.blur_unfocused_lyrics)
-                row(lyricsBlurTitle, "lyrics", "blur") {
+                if (false) row(lyricsBlurTitle, "lyrics", "blur") {
                     SettingsRow(
                         icon = SfIcons.BlurOn,
                         title = lyricsBlurTitle,
@@ -1587,7 +1579,7 @@ fun SettingsScreen(
 
         if (shows(SettingsCategory.PERFORMANCE)) SearchableSettingsGroup(search, header = stringResource(R.string.performance)) {
             val highPerformanceModeTitle = stringResource(R.string.high_performance_mode)
-            row(highPerformanceModeTitle, "frame rate", "refresh rate", "hz", "battery", "smooth") {
+            if (false) row(highPerformanceModeTitle, "frame rate", "refresh rate", "hz", "battery", "smooth") {
                 SettingsRow(
                     icon = SfIcons.Performance,
                     title = highPerformanceModeTitle,
@@ -1619,7 +1611,7 @@ fun SettingsScreen(
             }
             if (highPerformanceMode) {
                 val refreshRateTitle = stringResource(R.string.refresh_rate)
-                row(refreshRateTitle, "hz", "frame rate") {
+                if (false) row(refreshRateTitle, "hz", "frame rate") {
                     SettingsRow(
                         icon = SfIcons.FrameRate,
                         title = refreshRateTitle,
@@ -1744,17 +1736,6 @@ fun SettingsScreen(
                         Toast.makeText(context, context.getString(R.string.image_cache_cleared), Toast.LENGTH_SHORT).show()
                     },
                 )
-            }
-        }
-
-        // Only in a build that carries the watch app — see app/build.gradle.kts.
-        // On the main page it is listed with the categories; here it answers
-        // a search.
-        if (searching && watchAvailable) {
-            SearchableSettingsGroup(search) {
-                row(stringResource(R.string.wear_os_section), "watch", "wear os", "galaxy watch", "pixel watch", "install") {
-                    WearOsSettingsRow(onClick = onWearOs)
-                }
             }
         }
 
@@ -2034,7 +2015,7 @@ fun SettingsScreen(
                 )
             }
             val appIconTitle = stringResource(R.string.app_icon)
-            row(appIconTitle, "icon", "launcher", "logo") {
+            if (false) row(appIconTitle, "icon", "launcher", "logo") {
                 var selectedIcon by remember { mutableStateOf(AppIcon.current(context)) }
                 SettingsRow(icon = SfIcons.Apps, title = appIconTitle)
                 Row(

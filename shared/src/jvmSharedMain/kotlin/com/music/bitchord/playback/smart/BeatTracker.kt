@@ -21,9 +21,6 @@
 
 package com.music.bitchord.playback.smart
 
-import ai.onnxruntime.OnnxTensor
-import ai.onnxruntime.OrtEnvironment
-import ai.onnxruntime.OrtSession
 import java.io.File
 import java.nio.FloatBuffer
 import kotlin.math.abs
@@ -70,104 +67,9 @@ class BeatTracker(
         val beatConfidence: Double,
     )
 
-    @Volatile private var session: OrtSession? = null
-    @Volatile private var sessionThreads = 0
-    private val lock = Any()
-
-    /** Parsing the graph is far too expensive to repeat per track, so one session is kept. */
-    private fun session(): OrtSession? {
-        val threads = inferenceThreads()
-        session?.takeIf { sessionThreads == threads }?.let { return it }
-        synchronized(lock) {
-            session?.takeIf { sessionThreads == threads }?.let { return it }
-            runCatching { session?.close() }
-            session = null
-            return runCatching {
-                val path = File(modelPath()).absolutePath
-                // The Android runtime is built with only the operators this model needs (see
-                // native/onnxruntime). ALL_OPT fuses nodes into contrib operators that are listed
-                // there too; should one ever be missing, BASIC_OPT keeps the graph to the model's
-                // own operators, so Automix runs a little slower instead of not at all.
-                runCatching { open(path, threads, OrtSession.SessionOptions.OptLevel.ALL_OPT) }
-                    .recoverCatching {
-                        AnalysisLog.warn("Beat model failed at ALL_OPT; retrying at BASIC_OPT", it)
-                        open(path, threads, OrtSession.SessionOptions.OptLevel.BASIC_OPT)
-                    }
-                    .getOrThrow()
-                    .also {
-                        session = it
-                        sessionThreads = threads
-                    }
-            }.onFailure { AnalysisLog.warn("Beat model unavailable; falling back to no grid", it) }
-                .getOrNull()
-        }
-    }
-
-    private fun open(path: String, threads: Int, level: OrtSession.SessionOptions.OptLevel): OrtSession {
-        val options = OrtSession.SessionOptions().apply {
-            setIntraOpNumThreads(threads)
-            setOptimizationLevel(level)
-            // ORT's arena allocator keeps every block it has ever needed, which for this
-            // graph is tens of megabytes of native heap retained for the life of the
-            // session, far past the model's own size, on a process that also has to
-            // survive in the background. Analysis runs a handful of times per track, so
-            // allocating per run is the right trade.
-            setCPUArenaAllocator(false)
-            setMemoryPatternOptimization(false)
-        }
-        return OrtEnvironment.getEnvironment().createSession(path, options)
-    }
-
-    /**
-     * Tracks [pcm], which must already be mono at [MelSpectrogram.sampleRate].
-     *
-     * [offsetSeconds] is added to every returned time, so a grid tracked on a decoded region maps
-     * back onto the full track's timeline rather than starting at zero.
-     */
-    fun track(pcm: FloatArray, offsetSeconds: Double = 0.0): Grid? {
-        val melStarted = System.currentTimeMillis()
-        val spectrogram = MelSpectrogram.compute(pcm) ?: return null
-        val melMs = System.currentTimeMillis() - melStarted
-        val active = session() ?: return null
-
-        val beatLogits = FloatArray(spectrogram.frames)
-        val downbeatLogits = FloatArray(spectrogram.frames)
-        val inferStarted = System.currentTimeMillis()
-        if (!infer(active, spectrogram, beatLogits, downbeatLogits)) return null
-        AnalysisLog.warn("mel ${melMs}ms (${spectrogram.frames} frames) " +
-                "infer ${System.currentTimeMillis() - inferStarted}ms",
-        )
-
-        val fps = MelSpectrogram.frameRate
-        val beatFrames = pickPeaks(beatLogits)
-        val beats = beatFrames.map { it / fps + offsetSeconds }
-        if (beats.size < MIN_BEATS) return null
-
-        val bpm = tempoFromBeats(beats)
-        if (bpm <= 0) return null
-
-        // Every downbeat is a beat. The two heads are predicted independently, so their peaks can
-        // land a frame apart; snapping each downbeat onto the nearest beat keeps the bar grid a
-        // strict subset of the beat grid, which is what the planner assumes when it snaps a
-        // transition to a downbeat.
-        val downbeats = pickPeaks(downbeatLogits)
-            .map { it / fps + offsetSeconds }
-            .map { time -> beats.minByOrNull { abs(it - time) } ?: beats.first() }
-            .distinct()
-            .sorted()
-
-        return Grid(
-            beats = beats,
-            downbeats = downbeats,
-            bpm = bpm,
-            beatInterval = 60 / bpm,
-            firstBeat = beats.first(),
-            beatConfidence = gridConfidence(
-                beats,
-                beatFrames.map { frame -> beatLogits.getOrElse(frame.roundToInt()) { 0f }.toDouble() },
-            ),
-        )
-    }
+    // Echo: the automix model was removed; tracking always declines and
+    // transitions fall back to the plain crossfade.
+    fun track(pcm: FloatArray, offsetSeconds: Double = 0.0): Grid? = null
 
     /**
      * Runs the model over the spectrogram in chunks, writing logits into the output arrays.
@@ -177,55 +79,7 @@ class BeatTracker(
      * their outer border, since there is no neighbouring chunk to supply it.
      */
     @Suppress("UNCHECKED_CAST")
-    private fun infer(
-        session: OrtSession,
-        spectrogram: MelSpectrogram.Spectrogram,
-        beatLogits: FloatArray,
-        downbeatLogits: FloatArray,
-    ): Boolean = runCatching {
-        val environment = OrtEnvironment.getEnvironment()
-        val mels = spectrogram.mels
-        val name = session.inputNames.first()
-        val stride = CHUNK_FRAMES - 2 * BORDER_FRAMES
-
-        var start = 0
-        while (start < spectrogram.frames) {
-            val length = min(CHUNK_FRAMES, spectrogram.frames - start)
-            // A chunk shorter than the border padding carries no usable centre.
-            if (length <= 2 * BORDER_FRAMES && start > 0) break
-
-            val chunk = spectrogram.values.copyOfRange(start * mels, (start + length) * mels)
-            val shape = longArrayOf(1, length.toLong(), mels.toLong())
-
-            OnnxTensor.createTensor(environment, FloatBuffer.wrap(chunk), shape).use { tensor ->
-                session.run(mapOf(name to tensor)).use { outputs ->
-                    val beat = (outputs.get(0).value as Array<FloatArray>)[0]
-                    val downbeat = (outputs.get(1).value as Array<FloatArray>)[0]
-
-                    val keepFrom = if (start == 0) 0 else BORDER_FRAMES
-                    val keepTo = if (start + length >= spectrogram.frames) length else length - BORDER_FRAMES
-                    for (index in keepFrom until keepTo) {
-                        val target = start + index
-                        if (target >= beatLogits.size) break
-                        beatLogits[target] = beat[index]
-                        downbeatLogits[target] = downbeat[index]
-                    }
-                }
-            }
-
-            if (start + length >= spectrogram.frames) break
-            start += stride
-        }
-        true
-    }.onFailure { AnalysisLog.warn("Beat inference failed", it) }.getOrDefault(false)
-
-    fun release() {
-        synchronized(lock) {
-            runCatching { session?.close() }
-            session = null
-            sessionThreads = 0
-        }
-    }
+    fun release() = Unit
 
     companion object {
         private const val TAG = "BitChordBeatTracker"
