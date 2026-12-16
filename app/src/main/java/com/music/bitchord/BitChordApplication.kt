@@ -108,18 +108,20 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
         }
         // The per-app language picker, which YouTube Music's `hl` follows.
         // Full tag (zh-Hant / zh-Hans preserved); Innertube maps to hl/gl.
-        Innertube.appLanguage = { AppCompatDelegate.getApplicationLocales().get(0)?.toLanguageTag() }
-        migrateScriptOnlyAppLocale()
-        // Echo defaults to Indonesian: if no per-app language was ever stored,
-        // store the chosen/default tag so AppCompat and the framework agree
-        // with MainActivity's own locale wrap instead of the system locale.
-        if (AppCompatDelegate.getApplicationLocales().isEmpty) {
-            val stored = getSharedPreferences("bitchord_locale", MODE_PRIVATE)
-                .getString("app_language_tag", null)
-            AppCompatDelegate.setApplicationLocales(
-                androidx.core.os.LocaleListCompat.forLanguageTags(stored ?: "id"),
-            )
+        // Echo defaults to Indonesian. Do NOT call setApplicationLocales here:
+        // in Application.onCreate getApplicationLocales() is still empty (no
+        // activity has run yet), so the guard never held and the call fired on
+        // every launch before MainActivity existed -- crash/restart on open.
+        // The UI language is applied by MainActivity's own locale wrap; here
+        // we only fall back to the stored/default tag for Innertube's hl.
+        val storedLanguageTag = getSharedPreferences("bitchord_locale", MODE_PRIVATE)
+            .getString("app_language_tag", null)
+        Innertube.appLanguage = {
+            AppCompatDelegate.getApplicationLocales().get(0)?.toLanguageTag()
+                ?: storedLanguageTag
+                ?: "id"
         }
+        migrateScriptOnlyAppLocale()
         LyricsTranslation.cacheDir = cacheDir
         // PlaybackService shares this process, so seeding the cookie here means
         // stream resolution is authenticated from the first play onwards.
