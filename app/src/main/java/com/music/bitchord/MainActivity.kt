@@ -120,7 +120,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalDensity
@@ -485,6 +484,27 @@ class MainActivity : AppCompatActivity() {
         return base.createConfigurationContext(config)
     }
 
+    // Echo: the AppCompat delegate can overwrite the attachBaseContext wrap
+    // with the system locale on some devices, which left the UI in English
+    // even with Indonesian selected. Force the chosen locale onto this
+    // activity's resources after super.onCreate instead -- Compose reads
+    // stringResource from the activity context, so this is what it sees.
+    // Deliberately no setApplicationLocales here: on a device whose per-app
+    // locale storage does not stick, calling it every launch would recreate
+    // the activity in a loop. (Providing a wrapped LocalContext to Compose
+    // was tried in echo-uji-8/9 and the app force-closed on a black screen.)
+    private fun applyChosenLocaleToResources() {
+        val tag = chosenLanguageTag(this)
+        if (tag.isBlank()) return
+        val locale = Locale.forLanguageTag(tag)
+        Locale.setDefault(locale)
+        val config = Configuration(resources.configuration)
+        config.setLocales(LocaleList(locale))
+        config.setLocale(locale)
+        @Suppress("DEPRECATION")
+        resources.updateConfiguration(config, resources.displayMetrics)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -493,12 +513,8 @@ class MainActivity : AppCompatActivity() {
         PlayerDeepLink.consume(intent)
         // Likewise for a link tapped or shared from another app — see [MusicLink].
         MusicLink.consume(intent)
-        val localizedContext = wrapWithChosenLocale(this)
+        applyChosenLocaleToResources()
         setContent {
-          CompositionLocalProvider(
-            LocalContext provides localizedContext,
-            LocalConfiguration provides localizedContext.resources.configuration,
-          ) {
             val theme by AppSettings.themeMode.collectAsStateWithLifecycle()
             val appFont by AppSettings.appFont.collectAsStateWithLifecycle()
             val highPerformance by AppSettings.highPerformanceMode.collectAsStateWithLifecycle()
@@ -558,7 +574,6 @@ class MainActivity : AppCompatActivity() {
                 }
                 }
             }
-          }
         }
     }
 
