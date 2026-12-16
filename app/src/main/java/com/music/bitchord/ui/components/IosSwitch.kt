@@ -3,6 +3,7 @@ package com.music.bitchord.ui.components
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -72,19 +73,14 @@ fun IosSwitch(
     val pressed by interaction.collectIsPressedAsState()
     val position by animateFloatAsState(
         targetValue = if (checked) 1f else 0f,
-        animationSpec = spring(dampingRatio = 0.78f, stiffness = 700f),
+        animationSpec = tween(durationMillis = 180),
         label = "iosSwitchThumb",
     )
-    val stretch by animateFloatAsState(
-        targetValue = if (pressed) 1.18f else 1f,
-        animationSpec = spring(dampingRatio = 0.7f, stiffness = 900f),
-        label = "iosSwitchStretch",
-    )
+    val stretch = 1f
     val track by animateColorAsState(
         targetValue = when {
-            checked && dark -> Color(0xFF30D158)
-            checked -> Color(0xFF34C759)
-            else -> Color(0xFF8E8E93).copy(alpha = if (dark) 0.36f else 0.22f)
+            checked -> Color(0xFF1DB954)
+            else -> Color(0xFF535353)
         },
         label = "iosSwitchTrack",
     )
@@ -138,8 +134,8 @@ fun IosSwitch(
     }
 }
 
-private val TrackWidth = 64.dp
+private val TrackWidth = 52.dp
 private val TrackHeight = 28.dp
-private val ThumbWidth = 40.dp
+private val ThumbWidth = 24.dp
 private val ThumbHeight = 24.dp
 private val ThumbPadding = 2.dp

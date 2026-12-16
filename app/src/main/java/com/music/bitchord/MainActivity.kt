@@ -569,12 +569,12 @@ class MainActivity : AppCompatActivity() {
                     // over the home screen already composing behind it.
                     var splashVisible by rememberSaveable { mutableStateOf(true) }
                     LaunchedEffect(Unit) {
-                        delay(700)
+                        delay(350)
                         splashVisible = false
                     }
                     AnimatedVisibility(
                         visible = splashVisible,
-                        exit = fadeOut(tween(250)),
+                        exit = fadeOut(tween(180)),
                     ) {
                         Box(
                             Modifier
@@ -583,7 +583,7 @@ class MainActivity : AppCompatActivity() {
                             contentAlignment = Alignment.Center,
                         ) {
                             Image(
-                                painter = painterResource(R.drawable.ic_launcher_foreground),
+                                painter = painterResource(R.drawable.echo_splash_logo),
                                 contentDescription = null,
                                 modifier = Modifier.size(160.dp),
                             )

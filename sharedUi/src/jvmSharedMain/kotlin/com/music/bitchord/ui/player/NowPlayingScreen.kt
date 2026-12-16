@@ -1207,11 +1207,11 @@ fun NowPlayingScreen(
     // competing with the song change. Opening a panel early bypasses its wait.
     var playerPrewarmStage by remember(song.videoId) { mutableIntStateOf(0) }
     LaunchedEffect(song.videoId) {
-        delay(600)
+        delay(1200)
         playerPrewarmStage = 1 // 128px backdrop decode + CPU blur
-        delay(650)
+        delay(900)
         playerPrewarmStage = 2 // lyrics layout
-        delay(650)
+        delay(900)
         playerPrewarmStage = 3 // queue layout and initial scroll
     }
     // Whether the lyrics or queue list is actively mid-scroll. The player's own
@@ -2856,6 +2856,35 @@ fun NowPlayingScreen(
                         ),
                 )
 
+                // Spotify-style lyrics: one solid album colour behind the
+                // words, full screen, instead of the mesh/blur fading to black.
+                val lyricsBackdropAlpha by animateFloatAsState(
+                    targetValue = if (lyricsOpen) 1f else 0f,
+                    animationSpec = tween(durationMillis = 300, easing = FastOutSlowInEasing),
+                    label = "lyricsBackdrop",
+                )
+                if (lyricsBackdropAlpha > 0.01f) {
+                    val albumColor = cachedArtworkPalette(remoteArt)?.colors?.firstOrNull()
+                        ?: Color(0xFF282828)
+                    val shade = if (albumColor.red + albumColor.green + albumColor.blue > 1.6f) {
+                        0.42f
+                    } else {
+                        0.68f
+                    }
+                    Box(
+                        Modifier
+                            .fillMaxSize()
+                            .graphicsLayer { alpha = lyricsBackdropAlpha }
+                            .background(
+                                Color(
+                                    red = albumColor.red * shade,
+                                    green = albumColor.green * shade,
+                                    blue = albumColor.blue * shade,
+                                ),
+                            ),
+                    )
+                }
+
                 // Mount once, behind the controls. A known portrait aspect changes the
                 // invisible view to full-player bounds before its first frame is shown.
                 if ((heroMode && heroHeight > 0.dp) || incomingFullWindow || clipFullscreen) {
@@ -4472,6 +4501,27 @@ fun NowPlayingScreen(
                             // it is an instruction over the words, and one that has to
                             // be legible the instant it is on. Anything that animated
                             // would be over the reader's first pick anyway.
+                            if (lyricsPanelVisible && lyricsShareEnabled &&
+                                !lyricPicker.picking && !lyricsControlsOpen &&
+                                !lyrics.isNullOrEmpty()
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .align(Alignment.BottomCenter)
+                                        .padding(bottom = 28.dp)
+                                        .clip(RoundedCornerShape(50))
+                                        .background(Color.Black.copy(alpha = 0.45f))
+                                        .clickable { lyricPicker.beginPicking() }
+                                        .padding(horizontal = 18.dp, vertical = 9.dp),
+                                ) {
+                                    Text(
+                                        text = stringResource(Res.string.share),
+                                        color = Color.White,
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.Bold,
+                                    )
+                                }
+                            }
                             if (lyricPicker.picking) {
                                 LyricsPickBar(
                                     shareEnabled = lyricPicker.picks.isNotEmpty() &&

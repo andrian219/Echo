@@ -311,8 +311,8 @@ private const val BACKING_FADE_LEAD = 1.6f
  * way Apple Music prints pronunciation under the lyric, and tucked up into the
  * lead's glow inset so the two read as one line rather than two rows.
  */
-private val SUB_LYRIC_FONT_SIZE = 20.sp
-private val SUB_LYRIC_LINE_HEIGHT = 25.sp
+private val SUB_LYRIC_FONT_SIZE = 16.sp
+private val SUB_LYRIC_LINE_HEIGHT = 21.sp
 private val SUB_BACKING_FONT_SIZE = 16.sp
 private val SUB_BACKING_LINE_HEIGHT = 21.sp
 private const val SUB_LYRIC_ALPHA = 0.85f
@@ -391,7 +391,7 @@ private val LINE_FALLOFF_BLUR = arrayOf(0.dp, 1.dp, 1.dp, 1.7.dp, 2.4.dp)
  * last entry is still a floor, not zero — the bottom of the screen stays
  * readable at a glance.
  */
-private val LINE_FALLOFF_ALPHA_PHONE = floatArrayOf(1f, 0.74f, 0.6f, 0.48f, 0.4f, 0.34f)
+private val LINE_FALLOFF_ALPHA_PHONE = floatArrayOf(1f, 0.55f, 0.42f, 0.34f, 0.28f, 0.24f)
 
 /**
  * The shape of the page the lyrics are going to fill.
@@ -2102,30 +2102,9 @@ internal fun LyricsPanel(
     ) {
         itemsIndexed(lines) { index, line ->
             if (!isSynced && isGeniusSectionHeader(line.text)) {
-                val sectionTitle = line.text.removePrefix("[").removeSuffix("]").trim()
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = if (index == 0) 6.dp else 24.dp, bottom = 8.dp)
-                        .padding(horizontal = GLOW_ROOM),
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(Color.White.copy(alpha = 0.14f))
-                            .padding(horizontal = 11.dp, vertical = 4.dp),
-                    ) {
-                        Text(
-                            text = sectionTitle.uppercase(),
-                            style = MaterialTheme.typography.labelMedium.copy(
-                                letterSpacing = 1.3.sp,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 11.5.sp,
-                            ),
-                            color = Color.White.copy(alpha = 0.9f),
-                        )
-                    }
-                }
+                // Spotify-style lyrics: no VERSE/PRE-CHORUS labels, just the
+                // stanza break they used to mark.
+                Spacer(Modifier.height(if (index == 0) 6.dp else 22.dp))
                 return@itemsIndexed
             }
 
@@ -2257,15 +2236,15 @@ internal fun LyricsPanel(
                 val alignEnd = duet && line.alignment == LyricAlignment.End
                 val style = if (isSynced) {
                     MaterialTheme.typography.headlineLarge.copy(
-                        fontSize = 34.sp,
-                        lineHeight = 41.sp,
+                        fontSize = 27.sp,
+                        lineHeight = 34.sp,
                         fontWeight = FontWeight.ExtraBold,
                         textAlign = if (alignEnd) TextAlign.End else TextAlign.Start,
                     )
                 } else {
                     MaterialTheme.typography.headlineMedium.copy(
-                        fontSize = 30.sp,
-                        lineHeight = 38.sp,
+                        fontSize = 24.sp,
+                        lineHeight = 31.sp,
                         fontWeight = FontWeight.ExtraBold,
                         textAlign = if (alignEnd) TextAlign.End else TextAlign.Start,
                     )
