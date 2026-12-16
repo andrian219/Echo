@@ -55,6 +55,7 @@ jobs:
         - Pemeriksa pembaruan BitChord dihapus total: tidak ada lagi dialog "Echo 1.11 tersedia" atau tawaran mengunduh BitChord asli.
         - Pemutar lebih mirip Spotify: latar gradasi warna sampul memudar ke hitam, nama artis tampil benar di bawah judul, tombol acak dan ulang di baris kontrol (hijau saat aktif), titik penanda di bar kemajuan, kartu lirik di bawah sampul, pil "Bagian Terbaik" dibuang.
         - Layar pembuka: logo Echo tampil dulu saat aplikasi dibuka, baru masuk beranda.
+        - Beranda lebih mirip Spotify: pil saringan "Semua" hijau, kisi playlist dua kolom ringkas, mini player padat menempel di atas bilah bawah.
         - Cache dibatasi total maksimal 250 MB (lagu 158 MB, sampul 50 MB, canvas 40 MB, lirik 2 MB); yang paling lama tidak dipakai terhapus otomatis. Unduhan offline tidak ikut terhapus.
 
         ## Cara pasang

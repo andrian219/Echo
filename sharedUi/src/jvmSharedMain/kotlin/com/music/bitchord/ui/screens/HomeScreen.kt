@@ -353,6 +353,20 @@ private fun HomeChipRow(
         contentPadding = PaddingValues(horizontal = PAGE_GUTTER),
         horizontalArrangement = Arrangement.spacedBy(CHIP_SPACING),
     ) {
+        // Spotify's filter row starts with "Semua": the whole feed, green
+        // while no category chip is picked. The mood chips follow it.
+        item(key = "home-chip-all") {
+            HomeChipItem(
+                title = "Semua",
+                selected = selected == null,
+                onClick = {
+                    if (HapticsSettings.enabled) {
+                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    }
+                    onSelect(null)
+                },
+            )
+        }
         items(chips) { chip ->
             HomeChipItem(
                 title = chip.title,
