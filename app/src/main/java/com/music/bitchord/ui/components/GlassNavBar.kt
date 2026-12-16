@@ -415,7 +415,7 @@ private fun GlassNowPlaying(
                     .background(MaterialTheme.colorScheme.surfaceVariant),
             ) {
                 MiniPlayerArtwork(song, autoMixArtwork)
-                if (showsPicture) {
+                if (false) {
                     AndroidMusicVideo(
                         videoId = song.videoId,
                         fit = false,

@@ -79,7 +79,7 @@ fun SpotifyCanvasAuthScreen(
                 modifier = Modifier.padding(bottom = 16.dp)
             )
 
-            SpotifyCanvasSettingToggle(
+            if (false) SpotifyCanvasSettingToggle(
                 icon = SfIcons.MotionPhotosOff,
                 title = stringResource(R.string.disable_spotify_canvas),
                 subtitle = stringResource(R.string.disable_spotify_canvas_subtitle),
@@ -87,7 +87,7 @@ fun SpotifyCanvasAuthScreen(
                 onCheckedChange = AppSettings::setDisableSpotifyCanvas,
             )
 
-            SpotifyCanvasSettingToggle(
+            if (false) SpotifyCanvasSettingToggle(
                 icon = SfIcons.Clock,
                 title = stringResource(R.string.spotify_canvas_auto_hide),
                 subtitle = stringResource(R.string.spotify_canvas_auto_hide_subtitle),
@@ -96,7 +96,7 @@ fun SpotifyCanvasAuthScreen(
                 enabled = !disableSpotify,
             )
 
-            SpotifyCanvasSettingToggle(
+            if (false) SpotifyCanvasSettingToggle(
                 icon = SfIcons.StarFill,
                 title = stringResource(R.string.prioritize_spotify_canvas),
                 subtitle = stringResource(R.string.prioritize_spotify_canvas_subtitle),

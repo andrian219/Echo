@@ -746,7 +746,7 @@
     <string name="seconds_short">%1$d dtk</string>
     <string name="spdc_token">Token sp_dc</string>
     <string name="spotify_canvas_setup">Siapkan Spotify</string>
-    <string name="spotify_canvas_setup_description">Untuk memakai Spotify Canvas, berikan cookie sp_dc Spotify kamu.</string>
+    <string name="spotify_canvas_setup_description">Untuk memuat daftar putar Spotify kamu, berikan cookie sp_dc Spotify kamu.</string>
     <string name="spotify_canvas_setup_steps">1. Masuk di open.spotify.com melalui browser.\n2. Buka Developer Tools, lalu Application dan Cookies.\n3. Salin nilai cookie sp_dc.\n4. Tempel di bawah ini.</string>
     <string name="disable_spotify_canvas">Nonaktifkan Spotify Canvas</string>
     <string name="disable_spotify_canvas_subtitle">Jangan pernah gunakan Spotify Canvas. Sampul animasi berasal dari sumber lain</string>

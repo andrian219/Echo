@@ -58,25 +58,26 @@ jobs:
         ls -lh app/build/outputs/apk/dev/benchmark/
         APK=$(ls app/build/outputs/apk/dev/benchmark/*arm64-v8a*.apk | head -1)
         echo "APK: $APK"
-        if gh release view "echo-v1.2.0" >/dev/null 2>&1; then
+        if gh release view "echo-v1.2.1" >/dev/null 2>&1; then
           gh release create "echo-uji-${{ github.run_number }}" "$APK" \
             --title "Echo APK uji (build ${{ github.run_number }})" \
             --notes "Echo: tampang Spotify, Bahasa Indonesia penuh, arm64 saja. Paket com.dev.bitchord.benchmark, kunci tanda tangan tetap Echo." \
             --prerelease
         else
           cat > /tmp/catatan-rilis.md <<'EOF'
-        # Echo v1.2.0
+        # Echo v1.2.1
 
         ## Yang berubah
         - Sisa pengaturan mati dibersihkan: baris/kategori yang fiturnya sudah dihapus tidak lagi ditampilkan, termasuk "Tema pemutar" dan kategori "Performa".
         - Pemutar lebih mirip contoh Spotify: kartu lirik pindah ke bawah tombol kontrol, latar gradasi warna sampul cepat memudar ke hitam, sampul lebih lebar, tanda putar/jeda kelihatan jelas di lingkaran putih, judul lagu panjang bergeser rapi.
-        - Baris tombol bawah pemutar dihapus; urutan pemutar sekarang sampul, judul/artis, bar kemajuan, tombol kontrol, bar pengatur suara, kartu lirik paling bawah. Antrean dibuka dari ikon antrean di samping judul lagu (atau geser sampul ke atas), lirik dari kartu lirik.
+        - Sisa mati lain dibersihkan: filter Video di pencarian (label filter kini Bahasa Indonesia), rak Video di halaman artis, video bergerak di mini player, saklar Canvas di layar Siapkan Spotify, baris Last.fm (build ini tanpa kunci Last.fm), tombol pesta di Android Auto, dan tautan undangan Dengar bersama.
+- Baris tombol bawah pemutar dihapus; urutan pemutar sekarang sampul, judul/artis, bar kemajuan, tombol kontrol, bar pengatur suara, kartu lirik paling bawah. Antrean dibuka dari ikon antrean di samping judul lagu (atau geser sampul ke atas), lirik dari kartu lirik.
         - Kunci tanda tangan sekarang tetap: sesudah versi ini, update berikutnya bisa dipasang menimpa tanpa menghapus aplikasi dulu, data dan login tetap utuh.
 
         ## Cara pasang
         Unduh APK di bawah (login GitHub dulu, repo privat). Khusus v1.2.0 ini mungkin masih perlu menghapus Echo v1.1.0 dulu untuk terakhir kalinya karena tanda tangannya berubah ke kunci tetap; pemasangan bersih langsung Bahasa Indonesia. Update sesudah ini cukup pasang menimpa.
         EOF
-          gh release create "echo-v1.2.0" "$APK" \
-            --title "Echo v1.2.0" \
+          gh release create "echo-v1.2.1" "$APK" \
+            --title "Echo v1.2.1" \
             --notes-file /tmp/catatan-rilis.md
         fi

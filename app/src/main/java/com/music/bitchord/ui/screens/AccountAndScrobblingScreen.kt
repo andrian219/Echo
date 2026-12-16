@@ -209,8 +209,8 @@ fun AccountAndScrobblingScreen(
                         onClick = { AppSettings.setListenBrainzPrimaryArtistOnly(!listenBrainzPrimaryArtistOnly) },
                     )
                 }
-                RowDivider()
-                SettingsRow(
+                if (false) RowDivider()
+                if (false) SettingsRow(
                     icon = SfIcons.History,
                     title = "Last.fm",
                     subtitle = if (lastfmSessionKey.isNotBlank()) {
@@ -242,7 +242,7 @@ fun AccountAndScrobblingScreen(
                         }
                     },
                 )
-                if (lastfmEnabled && lastfmSessionKey.isNotBlank()) {
+                if (false) {
                     RowDivider()
                     SettingsRow(
                         icon = SfIcons.GraphicEq,
