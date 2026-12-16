@@ -8,6 +8,8 @@ on:
 jobs:
   build-apk-uji:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
     - name: Checkout Repository
@@ -31,9 +33,16 @@ jobs:
     - name: Build APK uji
       run: ./gradlew :app:assembleDevBenchmark
 
-    - name: Upload APK Artifact
-      uses: actions/upload-artifact@v4
-      with:
-        name: bitchord-id-apk-uji
-        path: app/build/outputs/apk/dev/benchmark/*.apk
-        if-no-files-found: error
+    # APK diterbitkan sebagai aset rilis (bukan artifact Actions) supaya tidak
+    # kena kuota penyimpanan artifact akun gratis.
+    - name: Terbitkan APK uji sebagai rilis
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        ls -lh app/build/outputs/apk/dev/benchmark/
+        APK=$(ls app/build/outputs/apk/dev/benchmark/*universal*.apk | head -1)
+        echo "APK: $APK"
+        gh release create "apk-uji-${{ github.run_number }}" "$APK" \
+          --title "BitChord-ID APK uji (build ${{ github.run_number }})" \
+          --notes "APK uji Bahasa Indonesia. Paket com.dev.bitchord.benchmark, ditandatangani kunci debug: bisa dipasang berdampingan dengan BitChord asli." \
+          --prerelease
