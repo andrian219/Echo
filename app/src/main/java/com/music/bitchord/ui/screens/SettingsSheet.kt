@@ -2545,10 +2545,10 @@ private fun bitPerfectSubtitle(mode: BitPerfectMode, status: BitPerfectOutput.St
 
 // ---- Building blocks --------------------------------------------------------
 
-internal val GroupShape = RoundedCornerShape(12.dp)
+internal val GroupShape = RoundedCornerShape(16.dp)
 internal val GROUP_INSET = 16.dp
 internal val ROW_INSET = 16.dp
-internal val ICON_SIZE = 22.dp
+internal val ICON_SIZE = 24.dp
 internal val ICON_GAP = 14.dp
 
 /** Where a row's text starts — dividers are inset to match, as on iOS. */
@@ -2632,7 +2632,7 @@ private inline fun SearchableSettingsGroup(
     search: SettingsSearch,
     header: String? = null,
     footer: String? = null,
-    topSpacing: Dp = 26.dp,
+    topSpacing: Dp = 12.dp,
     content: @Composable SettingsGroupScope.() -> Unit,
 ) {
     val scope = SettingsGroupScope(search, header)
@@ -2670,10 +2670,10 @@ private inline fun SearchableSettingsGroup(
 internal fun SettingsPageTitle(text: String) {
     Text(
         text = text,
-        style = MaterialTheme.typography.displayLarge.copy(fontSize = 32.sp),
+        style = MaterialTheme.typography.displayLarge.copy(fontSize = 36.sp),
         fontWeight = FontWeight.ExtraBold,
         color = MaterialTheme.colorScheme.onBackground,
-        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 14.dp),
+        modifier = Modifier.padding(start = GROUP_INSET, end = GROUP_INSET, top = 8.dp, bottom = 16.dp),
     )
 }
 
@@ -2686,7 +2686,7 @@ internal fun SettingsGroup(
     header: String? = null,
     footer: String? = null,
     /** Room above the card, where there is no [header] to provide it. */
-    topSpacing: Dp = 26.dp,
+    topSpacing: Dp = 12.dp,
     content: @Composable () -> Unit,
 ) {
     if (header != null) {
@@ -2698,7 +2698,7 @@ internal fun SettingsGroup(
             modifier = Modifier.padding(
                 start = GROUP_INSET + 4.dp,
                 end = GROUP_INSET,
-                top = 26.dp,
+                top = 20.dp,
                 bottom = 8.dp,
             ),
         )
@@ -2820,6 +2820,7 @@ internal fun SettingsRow(
                 Text(
                     text = title,
                     style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onBackground,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -3084,12 +3085,12 @@ enum class SettingsCategory(@param:StringRes val title: Int) {
         get() = when (this) {
             DOWNLOADS -> SfIcons.Download
             PLAYBACK -> SfIcons.PlayCircle
-            CONTENT_PREFERENCES -> SfIcons.Video
-            APPEARANCE -> SfIcons.Appearance
-            LOCAL_MUSIC -> SfIcons.LibraryMusic
+            CONTENT_PREFERENCES -> SfIcons.Tune
+            APPEARANCE -> SfIcons.Gradient
+            LOCAL_MUSIC -> SfIcons.MusicNote
             STORAGE -> SfIcons.Storage
-            NETWORK -> SfIcons.Dns
-            YOUR_DATA -> SfIcons.YourData
+            NETWORK -> SfIcons.Wifi
+            YOUR_DATA -> SfIcons.CloudUpload
             MISCELLANEOUS -> SfIcons.Miscellaneous
         }
 }
@@ -3107,9 +3108,10 @@ enum class SettingsChoiceKind(@param:StringRes val title: Int) {
 /** The main page's list of categories: a glyph and a name each, and a chevron into it. */
 @Composable
 private fun SettingsCategoryList(onOpen: (SettingsCategory) -> Unit) {
-    SettingsGroup {
-        SettingsCategory.entries.forEachIndexed { index, category ->
-            if (index > 0) RowDivider()
+    // One card per category with a gap between cards, as in the approved
+    // Spotify-style mockup — not every category stacked in one long card.
+    SettingsCategory.entries.forEach { category ->
+        SettingsGroup(topSpacing = 12.dp) {
             SettingsRow(
                 icon = category.icon,
                 title = stringResource(category.title),
