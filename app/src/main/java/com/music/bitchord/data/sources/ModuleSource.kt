@@ -62,7 +62,7 @@ class ModuleSource(
             }
         } catch (e: Exception) {
             TrackLog.w(TAG, "module index fetch failed for ${config.displayName}: ${e.message}")
-            SourceHealth.Unreachable(e.message ?: "Could not reach the module index")
+            SourceHealth.Unreachable(e.message ?: "Indeks modul tidak terjangkau")
         }
     }
 

@@ -31,7 +31,7 @@ object RemoteSong {
         return Song(
             videoId = videoId,
             title = title ?: base,
-            artist = artist ?: "Unknown Artist",
+            artist = artist ?: "Artis tidak dikenal",
             thumbnailUrl = null,
             durationText = null,
             albumName = albumName?.takeIf { it.isNotBlank() },

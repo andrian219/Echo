@@ -110,7 +110,7 @@ class AddonClient(rawBaseUrl: String, private val pickedQuality: String? = null)
         }.recoverCatching { failure ->
             // A manifest 404 is not "no such track", it is "no addon here" —
             // the one place the miss/fault distinction below has to be undone.
-            if (failure is AddonNotFound) throw AddonException("No manifest at that URL")
+            if (failure is AddonNotFound) throw AddonException("Tidak ada manifest di URL itu")
             throw failure
         }
     }

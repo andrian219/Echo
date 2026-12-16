@@ -349,7 +349,7 @@ internal fun nextAvailableName(name: String, taken: (String) -> Boolean): String
         fun openStream(): OutputStream =
             part?.outputStream()
                 ?: context.contentResolver.openOutputStream(uri)
-                ?: error("Could not open $name for writing")
+                ?: error("Gagal membuka $name untuk ditulis")
 
         /** @return the uri the finished file can be reached at. */
         fun commit(): Uri {
@@ -362,7 +362,7 @@ internal fun nextAvailableName(name: String, taken: (String) -> Boolean): String
 
         private fun commitNow(): Uri {
             if (part != null && target != null) {
-                if (!part.renameTo(target)) error("Could not finish writing $name")
+                if (!part.renameTo(target)) error("Gagal menyelesaikan penulisan $name")
                 // Nothing indexes a file that simply appeared; without this it
                 // is on disk and invisible to every app that lists media.
                 MediaScannerConnection.scanFile(
@@ -403,8 +403,8 @@ internal fun nextAvailableName(name: String, taken: (String) -> Boolean): String
         requireFreeSpace(StatFs(freeSpacePath(context)).availableBytes, MIN_FREE_BYTES)
         if (!AppSettings.exportDownloads.value) {
             val target = privateFile(context, name)
-            val folder = target.parentFile ?: error("No download folder")
-            if (!folder.exists() && !folder.mkdirs()) error("Could not create ${folder.path}")
+            val folder = target.parentFile ?: error("Folder unduhan tidak ada")
+            if (!folder.exists() && !folder.mkdirs()) error("Gagal membuat ${folder.path}")
             val part = File(folder, ".$name.part")
             part.delete()
             return Pending(context, Uri.fromFile(target), name, part = part, target = target)
@@ -428,13 +428,13 @@ internal fun nextAvailableName(name: String, taken: (String) -> Boolean): String
             }.getOrElse { cause ->
                 Log.w(TAG, "the media store refused $mimeType for $name: ${cause.message}")
                 error("Android won't store ${name.substringAfterLast('.', mimeType)} files in Music")
-            } ?: error("Could not create $name in Music")
+            } ?: error("Gagal membuat $name di Musik")
             return Pending(context, uri, name, part = null, target = null)
         }
 
         val target = legacyFile(name)
-        val folder = target.parentFile ?: error("No Music folder on this device")
-        if (!folder.exists() && !folder.mkdirs()) error("Could not create ${folder.path}")
+        val folder = target.parentFile ?: error("Tidak ada folder Musik di perangkat ini")
+        if (!folder.exists() && !folder.mkdirs()) error("Gagal membuat ${folder.path}")
         val part = File(folder, "$name.part")
         part.delete()
         return Pending(context, Uri.fromFile(target), name, part = part, target = target)

@@ -140,7 +140,7 @@ object MediaTagger {
             val name = target.name
             synchronized(artworkFileLock) {
                 if (!target.exists()) {
-                    if (!folder.exists() && !folder.mkdirs()) error("Could not create artwork folder")
+                    if (!folder.exists() && !folder.mkdirs()) error("Gagal membuat folder sampul")
                     val temp = File(folder, ".$name-${System.nanoTime()}.part")
                     try {
                         temp.writeBytes(artwork.bytes)

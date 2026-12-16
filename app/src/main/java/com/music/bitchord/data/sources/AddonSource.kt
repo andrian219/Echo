@@ -200,9 +200,9 @@ class AddonSource(
                 if (failure is AddonException) SourceRegistry.markAddonOutdated(config.id)
                 if (client.probeSearch().isSuccess) {
                     TrackLog.d(TAG, "${config.displayName}: no manifest, but search answers")
-                    return@fold SourceHealth.Ok("No manifest · search works")
+                    return@fold SourceHealth.Ok("Tanpa manifest · pencarian tetap jalan")
                 }
-                val reason = failure.message ?: "Could not reach the addon"
+                val reason = failure.message ?: "Addon tidak terjangkau"
                 if (failure is AddonException) {
                     SourceHealth.Rejected(reason)
                 } else {

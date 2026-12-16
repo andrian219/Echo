@@ -831,7 +831,7 @@ object ListenTogether {
             return@withLock Result.success(attempt.getOrThrow())
         }
 
-        val failure = attempt.exceptionOrNull() ?: return@withLock Result.failure(IllegalStateException("Unknown create failure"))
+        val failure = attempt.exceptionOrNull() ?: return@withLock Result.failure(IllegalStateException("Gagal membuat, penyebab tidak diketahui"))
 
         if (normalizeServerBase(primary) != defaultServer && isEligibleForFallback(failure)) {
             Log.w(TAG, "createParty failed on custom server, falling back to default: ${redact(failure.message)}")

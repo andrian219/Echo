@@ -210,7 +210,7 @@ object WebDavClient {
                 WebDavConfig.basicAuthHeader(username, password)?.let { builder.header("Authorization", it) }
                 Http.client.newCall(builder.build()).execute().use { response ->
                     if (response.code !in 200..299 && response.code != 405) {
-                        throw WebDavException("Could not create folder (${response.code})")
+                        throw WebDavException("Gagal membuat folder (${response.code})")
                     }
                 }
             }
@@ -341,7 +341,7 @@ object WebDavClient {
      * file it into a folder nobody asked for.
      */
     fun uploadFileName(title: String, artist: String, extension: String): String {
-        val rawBase = if (artist.isNotBlank() && artist != "Unknown Artist") "$artist - $title" else title
+        val rawBase = if (artist.isNotBlank() && artist != "Artis tidak dikenal") "$artist - $title" else title
         val clean = rawBase
             .map { c -> if (c == '/' || c == '\\' || c.isISOControl()) '_' else c }
             .joinToString("")
