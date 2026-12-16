@@ -34,6 +34,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -118,6 +119,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
@@ -137,7 +139,6 @@ import com.music.bitchord.auth.DiscordLoginScreen
 import com.music.bitchord.auth.SpotifyLoginScreen
 import com.music.bitchord.auth.WebSessionMode
 import com.music.bitchord.auth.YtMusicLoginScreen
-import com.music.bitchord.data.AppUpdateChecker
 import com.music.bitchord.data.LocalMediaRepository
 import com.music.bitchord.data.listentogether.JamInviteLink
 import com.music.bitchord.data.listentogether.ListenTogether
@@ -321,7 +322,6 @@ import com.music.bitchord.ui.components.TranslationLanguageDialog
 import com.music.bitchord.ui.components.HomeLayoutDialog
 import com.music.bitchord.ui.components.LyricsSourcesDialog
 import com.music.bitchord.ui.components.ServerEditorHost
-import com.music.bitchord.ui.components.UpdateAvailableDialog
 import com.music.bitchord.ui.components.WebDavConflictAlert
 import com.music.bitchord.ui.components.FieldConfig
 import com.music.bitchord.ui.icons.BitChordIcons
@@ -565,6 +565,30 @@ class MainActivity : AppCompatActivity() {
                         windowHeight = maxHeight,
                         appBackdrop = appBackdrop,
                     )
+                    // The Echo logo holds the screen for a beat on launch,
+                    // over the home screen already composing behind it.
+                    var splashVisible by rememberSaveable { mutableStateOf(true) }
+                    LaunchedEffect(Unit) {
+                        delay(700)
+                        splashVisible = false
+                    }
+                    AnimatedVisibility(
+                        visible = splashVisible,
+                        exit = fadeOut(tween(250)),
+                    ) {
+                        Box(
+                            Modifier
+                                .fillMaxSize()
+                                .background(Color(0xFF121212)),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Image(
+                                painter = painterResource(R.drawable.ic_launcher_foreground),
+                                contentDescription = null,
+                                modifier = Modifier.size(160.dp),
+                            )
+                        }
+                    }
                 }
                 }
             }
@@ -994,27 +1018,6 @@ private fun BitChordApp(
     val topPicks by viewModel.topPicks.collectAsStateWithLifecycle()
     val topPicksLoading by viewModel.topPicksLoading.collectAsStateWithLifecycle()
 
-    // The top bar's icon is the quiet, always-there nudge; this is the
-    // once-per-launch popup version of the same news. `updateDialogShown`
-    // rides out configuration changes on rememberSaveable so a rotation
-    // doesn't bring it back — only a fresh launch does.
-    var updateDialogShown by rememberSaveable { mutableStateOf(false) }
-    var showUpdateDialog by remember { mutableStateOf(false) }
-    val updateAvailable by viewModel.updateAvailable.collectAsStateWithLifecycle()
-
-    /**
-     * The single gate both surfaces read, so the icon can't announce the update
-     * a beat before the popup does — they're one piece of news, and staggering
-     * them made the top bar look like it had caught something the app hadn't.
-     */
-    val updateNotice = updateAvailable
-
-    LaunchedEffect(updateNotice) {
-        if (updateNotice != null && !updateDialogShown) {
-            updateDialogShown = true
-            showUpdateDialog = true
-        }
-    }
     val query by viewModel.query.collectAsStateWithLifecycle()
     val results by viewModel.results.collectAsStateWithLifecycle()
     val exploreState by viewModel.explore.collectAsStateWithLifecycle()
@@ -3095,7 +3098,6 @@ private fun BitChordApp(
         val replayDrawable = replay.summary?.isEmpty == false
         BackHandler(enabled = replayDrawable && replayStory != null && !showReplayShare) { replayStory = null }
         BackHandler(enabled = replayDrawable && showReplayShare) { showReplayShare = false }
-        BackHandler(enabled = showUpdateDialog) { showUpdateDialog = false }
         BackHandler(enabled = showListenBrainzLogin) { showListenBrainzLogin = false }
         BackHandler(enabled = showLastfmLogin) { showLastfmLogin = false }
         BackHandler(enabled = showResonanceLogin) { showResonanceLogin = false }
@@ -4261,16 +4263,6 @@ private fun BitChordApp(
                                         )
                                     }
                                 }
-                            }
-                        }
-                        // Only worth surfacing where there's room for it and it won't
-                        // be mistaken for a per-page action — Home, at rest.
-                        if (route == null && detail == null && selectedTab == TAB_HOME) {
-                            updateNotice?.let { update ->
-                                UpdateAvailableAction(
-                                    version = update.version,
-                                    onClick = { showUpdateDialog = true },
-                                )
                             }
                         }
                         // None on Settings or the pages opened from it: those are
@@ -5935,13 +5927,6 @@ private fun BitChordApp(
             }
         }
 
-        // ---- Update available (once per launch; held until the welcome is done) ----
-        if (showUpdateDialog && onboardingComplete) {
-            updateNotice?.let { update ->
-                UpdateDialogHost(update, hazeState, onClose = { showUpdateDialog = false })
-            }
-        }
-
         if (showLyricsSources) {
             BackHandler { showLyricsSources = false }
             LyricsSourcesDialog(
@@ -6799,94 +6784,6 @@ private suspend fun LazyListState.scrollToTopEased() {
 
 /** Safely converts a nullable Float to non-null, defaulting to 0f for null. */
 private fun Float?.orZero(): Float = this ?: 0f
-
-/**
- * The update sheet and its download / install actions.
- *
- * Its own composable rather than inline in [BitChordApp], which sits at the
- * JVM's 64 KB method-size limit.
- */
-@Composable
-private fun UpdateDialogHost(
-    update: AppUpdateChecker.UpdateInfo,
-    hazeState: HazeState,
-    onClose: () -> Unit,
-) {
-    val context = LocalContext.current
-    UpdateAvailableDialog(
-        version = update.version,
-        notes = update.notes,
-        hazeState = hazeState,
-        // A download in progress keeps running behind the closed
-        // sheet — only the sheet itself goes away. The top bar's
-        // update icon reopens it onto whatever state it reached.
-        onDismiss = onClose,
-        onDownload = {
-            if (update.apkUrl != null) {
-                AppUpdateChecker.startDownload(context)
-            } else {
-                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(update.releaseUrl)))
-                onClose()
-            }
-        },
-        onCancelDownload = {
-            AppUpdateChecker.cancelDownload()
-        },
-        onInstall = {
-            val ready = AppUpdateChecker.download.value as? AppUpdateChecker.DownloadState.Ready
-            ready?.let { AppUpdateChecker.installApk(context, it.file) }
-        },
-        onOpenReleasePage = {
-            AppUpdateChecker.resetDownload()
-            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(update.releaseUrl)))
-            onClose()
-        },
-    )
-}
-
-/**
- * The top bar's update button. It is its own composable so that the download's
- * progress ticks only recompose this icon and not the whole screen: the state
- * is read here rather than in [BitChordApp].
- *
- * While the APK downloads, the arrow becomes a ring that fills with the percent
- * done.
- */
-@Composable
-private fun UpdateAvailableAction(version: String, onClick: () -> Unit) {
-    val download by AppUpdateChecker.download.collectAsStateWithLifecycle()
-    val downloading = download as? AppUpdateChecker.DownloadState.Downloading
-    IconButton(onClick = onClick) {
-        if (downloading != null) {
-            val percent = (downloading.fraction * 100).toInt()
-            Box(contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(
-                    progress = { downloading.fraction },
-                    modifier = Modifier.size(26.dp),
-                    strokeWidth = 2.5.dp,
-                    color = MaterialTheme.colorScheme.primary,
-                    trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f),
-                )
-                Text(
-                    text = "$percent",
-                    fontSize = 9.sp,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            }
-        } else {
-            Icon(
-                // An arrow rising out of a bar, not the
-                // little phone-with-an-arrow: at 24dp the
-                // handset outline is mush, and the glyph
-                // has to read as "newer version" rather
-                // than as "something about your device".
-                Icons.Rounded.Upgrade,
-                contentDescription = stringResource(R.string.update_available, version),
-                tint = MaterialTheme.colorScheme.primary,
-            )
-        }
-    }
-}
 
 /**
  * The Last.fm sign-in alert and the web-auth flow behind it.

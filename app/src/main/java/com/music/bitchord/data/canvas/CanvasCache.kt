@@ -38,7 +38,7 @@ object CanvasCache {
      * this only needs to outlive one player screen's worth of looping, not
      * a library. [SimpleCache]'s own evictor reclaims the rest.
      */
-    private const val CACHE_LIMIT_BYTES = 150L * 1024 * 1024
+    private const val CACHE_LIMIT_BYTES = 40L * 1024 * 1024
 
     private lateinit var cache: SimpleCache
 

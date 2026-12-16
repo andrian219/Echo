@@ -326,7 +326,7 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
             .diskCache {
                 DiskCache.Builder()
                     .directory(cacheDir.resolve("image_cache"))
-                    .maxSizeBytes(100L * 1024 * 1024)
+                    .maxSizeBytes(50L * 1024 * 1024)
                     .build()
             }
             // Covers arriving with a hard cut read as the list flickering as

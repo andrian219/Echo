@@ -20,6 +20,7 @@ import com.music.bitchord.ui.components.liveMenuFrost
 import com.music.bitchord.ui.components.MenuFrostDark
 import com.music.bitchord.playback.PlaybackPosition
 import androidx.compose.ui.semantics.Role
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.animation.AnimatedVisibility
@@ -247,6 +248,12 @@ internal fun PlayerScrubber(
     val mixPulse = rememberMixPulse({ mixBlend.value }, enabled = !reduceAnimation)
     Column(Modifier.fillMaxWidth()) {
         val ink = sliderInk()
+        var barWidthPx by remember { mutableIntStateOf(0) }
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .onSizeChanged { barWidthPx = it.width },
+        ) {
         ThinSlider(
             value = shown,
             onValueChange = onScrub,
@@ -260,6 +267,25 @@ internal fun PlayerScrubber(
             inactiveColor = ink?.inactive ?: Color.White.copy(alpha = 0.26f),
             markerColor = ink?.marker ?: Color.White.copy(alpha = 0.5f),
         )
+        // Spotify's knob on the playhead.
+        if (barWidthPx > 0) {
+            val knobPx = with(LocalDensity.current) { 12.dp.roundToPx() }
+            Box(
+                Modifier
+                    .align(Alignment.CenterStart)
+                    .offset {
+                        IntOffset(
+                            (shown * barWidthPx - knobPx / 2f).toInt()
+                                .coerceIn(0, (barWidthPx - knobPx).coerceAtLeast(0)),
+                            0,
+                        )
+                    }
+                    .size(12.dp)
+                    .clip(CircleShape)
+                    .background(Color.White),
+            )
+        }
+        }
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -662,6 +688,11 @@ internal fun TransportRow(
     onNext: () -> Unit,
     compact: Boolean = false,
     animationsActive: Boolean = true,
+    /** Spotify's row: shuffle and repeat flank the transport. Null hides them. */
+    shuffleEnabled: Boolean = false,
+    repeatMode: Int = RepeatModes.OFF,
+    onToggleShuffle: (() -> Unit)? = null,
+    onCycleRepeat: (() -> Unit)? = null,
 ) {
     val playSize = if (compact) 58.dp else 74.dp
     val playTouch = if (compact) 76.dp else 92.dp
@@ -683,6 +714,14 @@ internal fun TransportRow(
         horizontalArrangement = Arrangement.SpaceAround,
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (onToggleShuffle != null) {
+            ModeGlyph(
+                icon = BitChordIcons.Shuffle,
+                contentDescription = stringResource(Res.string.queue_shuffle),
+                active = shuffleEnabled,
+                onClick = onToggleShuffle,
+            )
+        }
         TransportGlyph(
             icon = Res.drawable.ic_player_previous,
             contentDescription = stringResource(Res.string.widget_previous),
@@ -741,6 +780,53 @@ internal fun TransportRow(
             enabled = nextEnabled,
             haptic = Haptic.SkipNext,
             skipMotion = nextMotion,
+        )
+        if (onCycleRepeat != null) {
+            ModeGlyph(
+                icon = if (repeatMode == RepeatModes.ONE) {
+                    BitChordIcons.QueueRepeatOne
+                } else {
+                    BitChordIcons.QueueRepeat
+                },
+                contentDescription = stringResource(Res.string.queue_repeat),
+                active = repeatMode != RepeatModes.OFF,
+                onClick = onCycleRepeat,
+            )
+        }
+    }
+}
+
+/** Shuffle/repeat at the transport row's ends: green with a dot under it while on, as Spotify marks it. */
+@Composable
+private fun ModeGlyph(
+    icon: ImageVector,
+    contentDescription: String,
+    active: Boolean,
+    onClick: () -> Unit,
+) {
+    val haptics = rememberHaptics()
+    val tint by animateColorAsState(
+        if (active) Color(0xFF1DB954) else Color.White.copy(alpha = 0.75f),
+        label = "modeGlyphTint",
+    )
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier
+            .size(48.dp)
+            .clickable(role = Role.Button) {
+                haptics.play(if (active) Haptic.ToggleOff else Haptic.ToggleOn)
+                onClick()
+            }
+            .semantics { this.contentDescription = contentDescription },
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
+        Box(
+            Modifier
+                .padding(top = 3.dp)
+                .size(4.dp)
+                .clip(CircleShape)
+                .background(if (active) Color(0xFF1DB954) else Color.Transparent),
         )
     }
 }

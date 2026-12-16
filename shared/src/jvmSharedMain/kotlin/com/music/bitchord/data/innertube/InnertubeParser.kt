@@ -1857,12 +1857,12 @@ object InnertubeParser {
      * counting one of the words YouTube counts with.
      */
     private val TALLY = Regex(
-        """[\d.,]+\s*[KMB]?\s+(plays|views|likes|songs|tracks|subscribers|""" +
+        """[\d.,]+\s*[KMB]?\s+(plays|views|likes|songs|tracks|subscribers|pemutaran|penayangan|pelanggan|lagu|""" +
             """hours?|minutes?|seconds?)\b.*""",
         RegexOption.IGNORE_CASE,
     )
     /** Header words that mark a page as a release, whose rows share its credit. */
-    private val RELEASE_WORDS = setOf("album", "single", "ep")
+    private val RELEASE_WORDS = setOf("album", "single", "ep", "singel")
     private val HEADER_RENDERERS = listOf(
         "musicResponsiveHeaderRenderer",
         "musicDetailHeaderRenderer",
@@ -1872,6 +1872,10 @@ object InnertubeParser {
     private val TYPE_WORDS = setOf(
         "song", "video", "album", "single", "ep", "artist",
         "playlist", "podcast", "episode",
+        // Echo asks YouTube in Indonesian, so the row-type segment arrives
+        // translated too — "Lagu • Rossa", not "Song • Rossa". Without these
+        // the label itself was read as the artist.
+        "lagu", "singel", "artis", "daftar putar", "siniar",
     )
     /**
      * Flags a browse card as video content: "50 videos" in a subtitle

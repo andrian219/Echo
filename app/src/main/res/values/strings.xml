@@ -146,9 +146,6 @@
     <string name="no_equalizer">Tidak ada equalizer sistem di perangkat ini</string>
     <string name="no_dolby_atmos">Tidak ada panel Dolby Atmos di perangkat ini</string>
     <string name="dolby_atmos_open_failed">Tidak bisa membuka pengaturan Dolby Atmos</string>
-    <string name="update_available">Pembaruan tersedia: v%1$s</string>
-    <string name="software_update">Pembaruan Perangkat Lunak</string>
-    <string name="update_available_body">Echo %1$s tersedia untuk diunduh.</string>
     <string name="update_downloading_body">Mengunduh Echo %1$s…</string>
     <string name="update_ready_body">Echo %1$s siap dipasang.</string>
     <string name="update_failed_body">Gagal mengunduh Echo %1$s.</string>
@@ -415,7 +412,7 @@
     <string name="hide_lyrics_preview">Sembunyikan lirik</string>
     <string name="hide_lyrics_preview_subtitle">Menyembunyikan baris lirik di pemutar</string>
     <string name="lyrics_sources">Sumber lirik</string>
-    <string name="song_cache_limit">Batas cache lagu</string>
+    <string name="song_cache_limit">Batas cache</string>
     <string name="clear_song_cache">Bersihkan cache lagu</string>
     <string name="clear_song_cache_subtitle">Membebaskan ruang yang digunakan oleh audio yang diunduh</string>
     <string name="clear_image_cache">Bersihkan cache gambar</string>
@@ -952,7 +949,7 @@
     <string name="advanced_automix_subtitle">Mencampur seperti DJ: menjaga ketukan tetap selaras, melakukan setiap perpindahan tepat di ketukan, dan memotong antar lagu yang tidak cocok. Tanpa pemrosesan tambahan.</string>
     <string name="no_lyrics_sources_enabled">Tidak ada. Lirik tidak akan diambil.</string>
     <string name="song_cache_large_subtitle">Menyimpan hingga %1$s audio yang diunduh di disk. Ini dapat memakan porsi ruang kosong yang cukup besar.</string>
-    <string name="song_cache_limit_subtitle">Menyimpan audio yang diunduh di disk untuk pencarian posisi dan pemutaran ulang instan</string>
+    <string name="song_cache_limit_subtitle">Total cache maksimal 250 MB (lagu 158 MB, sampul 50 MB, canvas 40 MB, lirik 2 MB). Yang paling lama tidak dipakai terhapus otomatis. Unduhan offline tidak ikut terhapus.</string>
     <string name="replay_genres_enabled_subtitle">Meminta genre artis dari MusicBrainz. Hanya nama artis yang dikirim.</string>
     <string name="replay_genres_disabled_subtitle">Grafik genre Replay tetap tersembunyi selama ini nonaktif</string>
     <string name="swipe_plays_next">Menggeser lagu memutarnya berikutnya</string>

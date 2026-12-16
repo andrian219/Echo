@@ -1457,7 +1457,7 @@ object AppSettings {
      * the very first call seeds the stored value from [currentVersionCode]
      * rather than reporting an update.
      *
-     * BitChord ships sideloaded (see [com.music.bitchord.data.AppUpdateChecker]),
+     * Echo ships sideloaded,
      * so installing a new APK over the old one is the only "update" there is —
      * app data, this pref included, survives it exactly like a Play Store
      * update. Call once per process start, before anything reads a cache that
@@ -2157,9 +2157,10 @@ object AppSettings {
         prefs.edit().putLong(KEY_CACHE_LIMIT, clamped).apply()
     }
 
-    private fun clampCacheLimit(value: Long): Long =
-        if (value > MAX_CACHE_LIMIT_BYTES) UNLIMITED_CACHE_LIMIT_BYTES
-        else value.coerceAtLeast(DEFAULT_CACHE_LIMIT_BYTES)
+    // Echo's whole cache budget is 250 MB: audio 158 + artwork 50 +
+    // canvas 40 + lyrics 2. The audio share is fixed, so a limit stored by
+    // an older build clamps down to it instead of growing past the budget.
+    private fun clampCacheLimit(value: Long): Long = DEFAULT_CACHE_LIMIT_BYTES
 
     fun setShowCacheFolder(value: Boolean) {
         showCacheFolder.value = value
@@ -2708,8 +2709,8 @@ object AppSettings {
     const val MIN_RESONANCE_THRESHOLD_PERCENT = 10
     const val MAX_RESONANCE_THRESHOLD_PERCENT = 100
 
-    const val DEFAULT_CACHE_LIMIT_BYTES = 512L * 1024 * 1024
-    const val MAX_CACHE_LIMIT_BYTES = 10L * 1024 * 1024 * 1024
+    const val DEFAULT_CACHE_LIMIT_BYTES = 158L * 1024 * 1024
+    const val MAX_CACHE_LIMIT_BYTES = 158L * 1024 * 1024
 
     /** The cache limit with no ceiling: only free storage bounds it. */
     const val UNLIMITED_CACHE_LIMIT_BYTES = Long.MAX_VALUE

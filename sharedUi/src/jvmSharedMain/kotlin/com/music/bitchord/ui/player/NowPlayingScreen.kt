@@ -2554,7 +2554,7 @@ fun NowPlayingScreen(
                                     // Faded with the player rather than flown with
                                     // the sleeve: the cover in the bar has none.
                                     .graphicsLayer { alpha = if (panelOpen) 0f else dockFade() },
-                                bestPart = { BestPartPill(song, position, playerHaze, onSeek, overlayOpen = { overlayOpen.value }) },
+                                bestPart = {},
                             )
                         }
                     },
@@ -2839,6 +2839,21 @@ fun NowPlayingScreen(
                             .graphicsLayer { alpha = fullArtworkBackdropAlpha },
                     )
                 }
+                // Spotify's fade: the cover's colour holds the top of the
+                // screen and dissolves into black below, instead of washing
+                // the whole player in one flat colour.
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.verticalGradient(
+                                0f to Color.Transparent,
+                                0.45f to Color.Black.copy(alpha = 0.35f),
+                                0.75f to Color.Black.copy(alpha = 0.82f),
+                                1f to Color.Black.copy(alpha = 0.96f),
+                            ),
+                        ),
+                )
 
                 // Mount once, behind the controls. A known portrait aspect changes the
                 // invisible view to full-player bounds before its first frame is shown.
@@ -4088,7 +4103,7 @@ fun NowPlayingScreen(
                                             }
                                         },
                                     // Under the stats, or in their place with them off.
-                                    bestPart = { BestPartPill(song, position, playerHaze, onSeek, overlayOpen = { overlayOpen.value }) },
+                                    bestPart = {},
                                 )
                             }
                         }
@@ -4607,7 +4622,12 @@ fun NowPlayingScreen(
                     // Animated, so opening the lyrics panel eases the controls down
                     // to make room for the source label rather than snapping them.
                     val lyricSlot by animateDpAsState(
-                        targetValue = if (lyricsPreviewHidden && !lyricsOpen) 0.dp else lyricSlotHeight,
+                        targetValue = when {
+                            lyricsPreviewHidden && !lyricsOpen -> 0.dp
+                            // The Spotify-style lyrics card: title plus the line.
+                            !lyricsOpen -> lyricSlotHeight + 54.dp
+                            else -> lyricSlotHeight
+                        },
                         label = "lyricSlot",
                     )
                     Box(
@@ -4622,6 +4642,19 @@ fun NowPlayingScreen(
                         contentAlignment = Alignment.CenterStart,
                     ) {
                     if (!lyricsOpen && !lyricsPreviewHidden) {
+                      Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(Color(0xFF282828).copy(alpha = 0.88f))
+                            .padding(horizontal = 16.dp, vertical = 10.dp),
+                      ) {
+                        Text(
+                            text = stringResource(Res.string.open_lyrics),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.W700,
+                            color = Color.White.copy(alpha = 0.65f),
+                        )
                         CurrentLyricStrip(
                             lines = lyricsTranslation.displayedLyrics,
                             trackKey = song.videoId,
@@ -4636,6 +4669,7 @@ fun NowPlayingScreen(
                             // closes lyrics behind the queue.
                             onClick = openLyrics,
                         )
+                      }
                     }
                     if (lyricsOpen) {
                         LyricsStatusWithChange(
@@ -4683,6 +4717,10 @@ fun NowPlayingScreen(
                             onPrevious = onPrevious,
                             onPlayPause = onPlayPause,
                             onNext = onNext,
+                            shuffleEnabled = shuffleEnabled,
+                            repeatMode = repeatMode,
+                            onToggleShuffle = onToggleShuffle,
+                            onCycleRepeat = onCycleRepeat,
                             animationsActive = !lyricPicker.picking &&
                                 (!lyricsOpen || lyricsControlsOpen) &&
                                 (!queueOpen || queueControlsOpen) &&

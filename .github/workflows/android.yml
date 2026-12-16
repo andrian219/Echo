@@ -42,31 +42,25 @@ jobs:
         ls -lh app/build/outputs/apk/dev/benchmark/
         APK=$(ls app/build/outputs/apk/dev/benchmark/*arm64-v8a*.apk | head -1)
         echo "APK: $APK"
-        if gh release view "echo-v1.0.0" >/dev/null 2>&1; then
+        if gh release view "echo-v1.1.0" >/dev/null 2>&1; then
           gh release create "echo-uji-${{ github.run_number }}" "$APK" \
             --title "Echo APK uji (build ${{ github.run_number }})" \
             --notes "Echo: tampang Spotify, Bahasa Indonesia penuh, arm64 saja. Paket com.dev.bitchord.benchmark, ditandatangani kunci debug." \
             --prerelease
         else
           cat > /tmp/catatan-rilis.md <<'EOF'
-        # Echo v1.0.0
+        # Echo v1.1.0
 
-        Aplikasi musik pribadi Riel: salinan BitChord (GPL-3.0) yang dirampingkan dan diganti tampang, untuk pemakaian sendiri.
-
-        ## Yang ada
-        - Nama dan logo Echo (huruf e putih, gelombang hijau, latar hitam arang)
-        - Tampang gaya Spotify: latar hitam arang, aksen hijau, kartu membulat, sapaan di beranda, tombol putar cakram putih, bilah bawah padat (Beranda, Jelajah, Radio, Koleksi, Cari)
-        - Bahasa Indonesia penuh, redaksinya sudah dirapikan
-        - Cari lagu, putar audio, antrean, favorit, lirik, unduh offline, login akun YouTube, musik lokal
-
-        ## Yang dibuang/dimatikan
-        - Mode video, animated canvas, liquid glass/blur, automix, efek DSP, listen together, Cast, modul TV/jam/web/backend, bahasa selain Indonesia, arsitektur selain arm64
-        - Ukuran APK sekitar 21 MB (dari 83 MB versi universal)
+        ## Yang berubah
+        - Pemeriksa pembaruan BitChord dihapus total: tidak ada lagi dialog "Echo 1.11 tersedia" atau tawaran mengunduh BitChord asli.
+        - Pemutar lebih mirip Spotify: latar gradasi warna sampul memudar ke hitam, nama artis tampil benar di bawah judul, tombol acak dan ulang di baris kontrol (hijau saat aktif), titik penanda di bar kemajuan, kartu lirik di bawah sampul, pil "Bagian Terbaik" dibuang.
+        - Layar pembuka: logo Echo tampil dulu saat aplikasi dibuka, baru masuk beranda.
+        - Cache dibatasi total maksimal 250 MB (lagu 158 MB, sampul 50 MB, canvas 40 MB, lirik 2 MB); yang paling lama tidak dipakai terhapus otomatis. Unduhan offline tidak ikut terhapus.
 
         ## Cara pasang
-        Unduh APK di bawah (login GitHub dulu, repo privat), lalu pasang menimpa Echo/BitChord Dev lama — paketnya sama (com.dev.bitchord.benchmark) supaya data dan login terbawa. Kalau pemasangan menimpa ditolak karena tanda tangan debug berbeda, hapus yang lama dulu baru pasang; pemasangan bersih langsung Bahasa Indonesia.
+        Unduh APK di bawah (login GitHub dulu, repo privat), lalu pasang menimpa Echo lama — paketnya sama (com.dev.bitchord.benchmark) supaya data dan login terbawa. Kalau pemasangan menimpa ditolak karena tanda tangan debug berbeda, hapus yang lama dulu baru pasang; pemasangan bersih langsung Bahasa Indonesia.
         EOF
-          gh release create "echo-v1.0.0" "$APK" \
-            --title "Echo v1.0.0" \
+          gh release create "echo-v1.1.0" "$APK" \
+            --title "Echo v1.1.0" \
             --notes-file /tmp/catatan-rilis.md
         fi
