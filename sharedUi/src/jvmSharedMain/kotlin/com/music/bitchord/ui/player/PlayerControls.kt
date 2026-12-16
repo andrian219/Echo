@@ -1447,14 +1447,14 @@ private fun TransportGlyph(
                 playPainter = painterResource(Res.drawable.ic_player_play),
                 pausePainter = painterResource(Res.drawable.ic_player_pause),
                 contentDescription = contentDescription,
-                tint = Color.White.copy(alpha = alpha),
+                tint = tint.copy(alpha = alpha),
                 modifier = Modifier.size(size),
             )
         } else {
             Icon(
                 painter = painterResource(icon),
                 contentDescription = contentDescription,
-                tint = Color.White.copy(alpha = alpha),
+                tint = tint.copy(alpha = alpha),
                 modifier = Modifier
                     .size(size)
                     .then(if (heightScale != 1f) Modifier.graphicsLayer { scaleY = heightScale } else Modifier),
@@ -1940,7 +1940,7 @@ private fun BottomGlyph(
             // A local blend isolates the tile; a shared blend needs a separate
             // cut-out layer so SrcOut never sees the repeat badge.
             .then(
-                if (highlighted) {
+                if (false) {
                     (
                         when {
                             !blendInParent && tileDodged -> Modifier.vibrantChrome(true)
@@ -1981,8 +1981,8 @@ private fun BottomGlyph(
         // layer above, which is blended as a whole.
         val chrome = LocalPlayerChrome.current && !highlighted
         val tint = when {
+            highlighted -> Color(0xFF1DB954)
             vibrant && chrome -> brightRowInk()
-            highlighted -> Color.White
             else -> chromeWhite(0.75f)
         }
         val glyphChrome = when {

@@ -1376,7 +1376,7 @@ fun SettingsScreen(
                 )
             }
             val playerThemeTitle = stringResource(R.string.player_theme)
-            row(playerThemeTitle, "background", "player", "mesh", "gradient", "legacy", "simple", "blur") {
+            if (false) row(playerThemeTitle, "background", "player", "mesh", "gradient", "legacy", "simple", "blur") {
                 SettingsRow(
                     icon = SfIcons.Gradient,
                     title = playerThemeTitle,
@@ -1460,7 +1460,7 @@ fun SettingsScreen(
                 }
             }
             val artistSignaturesTitle = stringResource(R.string.artist_signatures)
-            row(artistSignaturesTitle, "signature", "artist", "logo") {
+            if (false) row(artistSignaturesTitle, "signature", "artist", "logo") {
                 SettingsRow(
                     icon = SfIcons.Draw,
                     title = artistSignaturesTitle,
@@ -1474,7 +1474,7 @@ fun SettingsScreen(
                     onClick = { AppSettings.setSignatureApiEnabled(!signatureApiEnabled) },
                 )
             }
-            if (signatureApiEnabled) {
+            if (false) {
                 val signatureUrlTitle = stringResource(R.string.artist_signatures_url)
                 row(signatureUrlTitle, "signature", "api", "url", divided = false) {
                     Row(
@@ -1575,7 +1575,7 @@ fun SettingsScreen(
             }
         }
 
-        if (shows(SettingsCategory.PERFORMANCE)) SearchableSettingsGroup(search, header = stringResource(R.string.performance)) {
+        if (false) SearchableSettingsGroup(search, header = stringResource(R.string.performance)) {
             val highPerformanceModeTitle = stringResource(R.string.high_performance_mode)
             if (false) row(highPerformanceModeTitle, "frame rate", "refresh rate", "hz", "battery", "smooth") {
                 SettingsRow(
@@ -1882,7 +1882,7 @@ fun SettingsScreen(
                 )
             }
             val listenTogetherButtonTitle = stringResource(R.string.show_listen_together_button)
-            row(listenTogetherButtonTitle, "party", "jam", "output", "headphones", "player") {
+            if (false) row(listenTogetherButtonTitle, "party", "jam", "output", "headphones", "player") {
                 SettingsRow(
                     icon = SfIcons.Groups,
                     title = listenTogetherButtonTitle,
@@ -3070,7 +3070,6 @@ enum class SettingsCategory(@param:StringRes val title: Int) {
     PLAYBACK(R.string.playback),
     CONTENT_PREFERENCES(R.string.content_preferences),
     APPEARANCE(R.string.appearance),
-    PERFORMANCE(R.string.performance),
     LOCAL_MUSIC(R.string.local_music),
     STORAGE(R.string.storage),
     NETWORK(R.string.network),
@@ -3084,7 +3083,6 @@ enum class SettingsCategory(@param:StringRes val title: Int) {
             PLAYBACK -> SfIcons.PlayCircle
             CONTENT_PREFERENCES -> SfIcons.Video
             APPEARANCE -> SfIcons.Appearance
-            PERFORMANCE -> SfIcons.Performance
             LOCAL_MUSIC -> SfIcons.LibraryMusic
             STORAGE -> SfIcons.Storage
             NETWORK -> SfIcons.Dns

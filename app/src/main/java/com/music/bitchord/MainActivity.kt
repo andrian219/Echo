@@ -1038,21 +1038,9 @@ private fun BitChordApp(
     // An invite is navigation and an action: reveal the Jam settings page now,
     // then let that page join once an account is available. Keeping the code
     // here lets a sign-in round trip return to the invite it started from.
+    // Echo has no Listen Together: jam invite links are ignored.
     LaunchedEffect(incomingJamInvite) {
-        val invite = incomingJamInvite ?: return@LaunchedEffect
-        activeJamInviteCode = invite.code
-        activeJamInviteServer = invite.serverUrl
-        dismissPlayer()
-        replayStory = null
-        showReplayShare = false
-        webSession = null
-        navigator.reset(AppRoute.Settings, AppRoute.ListenTogether)
-        JamInviteLink.handled()
-    }
-    LaunchedEffect(signedIn, activeJamInviteCode) {
-        if (signedIn && activeJamInviteCode != null) {
-            navigator.pushAll(AppRoute.Settings, AppRoute.ListenTogether)
-        }
+        if (incomingJamInvite != null) JamInviteLink.handled()
     }
     val account by viewModel.account.collectAsStateWithLifecycle()
     val selectedChannelName by viewModel.selectedChannelName.collectAsStateWithLifecycle()
@@ -2847,20 +2835,7 @@ private fun BitChordApp(
                 // this path and the notification use exactly one loader.
                 if (!refusedByHost()) controller?.toggleAutoplay()
             },
-            queueAutoMixControl = { pillModifier ->
-                val autoMix by AppSettings.smartFadeEnabled.collectAsStateWithLifecycle()
-                val bitPerfectReady by BitPerfectOutput.ready.collectAsStateWithLifecycle()
-                QueueAutoMixPill(
-                    checked = autoMix,
-                    enabled = !bitPerfectReady,
-                    onToggle = {
-                        if (!BitPerfectOutput.ready.value) {
-                            AppSettings.setSmartFadeEnabled(!AppSettings.smartFadeEnabled.value)
-                        }
-                    },
-                    modifier = pillModifier,
-                )
-            },
+            queueAutoMixControl = null,
             onJumpTo = { index ->
                 controller?.let { c ->
                     // The session applies the jump plan to its own player (see

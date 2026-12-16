@@ -277,7 +277,7 @@
     <string name="automix_mode_performance">Performa</string>
     <string name="automix_mode_performance_subtitle">4 thread · analisis tercepat · penggunaan baterai lebih tinggi</string>
     <string name="haptic_feedback">Umpan balik haptik</string>
-    <string name="haptic_feedback_subtitle">Bergetar pada kontrol dan saat pemutaran dijeda, dilanjutkan, atau berganti lagu, di HP ini dan jam tangan yang terhubung.</string>
+    <string name="haptic_feedback_subtitle">Bergetar pada kontrol dan saat pemutaran dijeda, dilanjutkan, atau berganti lagu, di HP ini.</string>
     <string name="skip_silence">Lewati keheningan</string>
     <string name="skip_silence_subtitle">Memotong jeda lebih dari satu detik</string>
     <string name="skip_silence_float_subtitle">Tidak tersedia pada output float 32-bit</string>
@@ -414,7 +414,7 @@
     <string name="lyrics_sources">Sumber lirik</string>
     <string name="song_cache_limit">Batas cache</string>
     <string name="clear_song_cache">Bersihkan cache lagu</string>
-    <string name="clear_song_cache_subtitle">Membebaskan ruang yang digunakan oleh audio yang diunduh</string>
+    <string name="clear_song_cache_subtitle">Membebaskan ruang cache lagu; unduhan offline tidak ikut terhapus</string>
     <string name="clear_image_cache">Bersihkan cache gambar</string>
     <string name="clear_image_cache_subtitle">Membebaskan ruang yang digunakan oleh sampul album</string>
     <string name="play_next_on_swipe">Putar berikutnya saat digeser</string>
@@ -430,7 +430,7 @@
     <string name="hide_song_status">Sembunyikan status lagu</string>
     <string name="show_queue_history">Tampilkan riwayat antrean</string>
     <string name="show_queue_history_subtitle">Menampilkan hingga 25 lagu yang sudah diputar di atas “Sedang diputar” di antrean</string>
-    <string name="hide_song_status_subtitle">Menyembunyikan teks “Diputar dari” atau “Diputar oleh” di pemutar utama</string>
+    <string name="hide_song_status_subtitle">Menyembunyikan teks “Diputar dari” di pemutar utama</string>
     <string name="off">Nonaktif</string>
     <string name="low">Rendah</string>
     <string name="medium">Sedang</string>
@@ -949,7 +949,7 @@
     <string name="advanced_automix_subtitle">Mencampur seperti DJ: menjaga ketukan tetap selaras, melakukan setiap perpindahan tepat di ketukan, dan memotong antar lagu yang tidak cocok. Tanpa pemrosesan tambahan.</string>
     <string name="no_lyrics_sources_enabled">Tidak ada. Lirik tidak akan diambil.</string>
     <string name="song_cache_large_subtitle">Menyimpan hingga %1$s audio yang diunduh di disk. Ini dapat memakan porsi ruang kosong yang cukup besar.</string>
-    <string name="song_cache_limit_subtitle">Total cache maksimal 250 MB (lagu 158 MB, sampul 50 MB, canvas 40 MB, lirik 2 MB). Yang paling lama tidak dipakai terhapus otomatis. Unduhan offline tidak ikut terhapus.</string>
+    <string name="song_cache_limit_subtitle">Total cache maksimal 250 MB (lagu 158 MB, sampul 50 MB, latar 40 MB, lirik 2 MB). Yang paling lama tidak dipakai terhapus otomatis. Unduhan offline tidak ikut terhapus.</string>
     <string name="replay_genres_enabled_subtitle">Meminta genre artis dari MusicBrainz. Hanya nama artis yang dikirim.</string>
     <string name="replay_genres_disabled_subtitle">Grafik genre Replay tetap tersembunyi selama ini nonaktif</string>
     <string name="swipe_plays_next">Menggeser lagu memutarnya berikutnya</string>

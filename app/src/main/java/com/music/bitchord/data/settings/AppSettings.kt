@@ -124,12 +124,12 @@ enum class DownloadQuality(
     /** Whether a source's bit-exact file is worth keeping, or a transcode will do. */
     val keepsLossless: Boolean,
 ) {
-    STANDARD(128, "Standard", "~128 kbps Opus · fits more on the device", "~4 MB", false),
-    HIGH(Int.MAX_VALUE, "High", "Best audio on offer; source quality first", "~8 MB", false),
+    STANDARD(128, "Standar", "~128 kbps Opus · lebih hemat ruang", "~4 MB", false),
+    HIGH(Int.MAX_VALUE, "Tinggi", "Audio terbaik yang tersedia; kualitas sumber diutamakan", "~8 MB", false),
     LOSSLESS(
         Int.MAX_VALUE,
         "Lossless",
-        "Bit-exact if a source has it, best Opus if not",
+        "Bit-exact kalau sumber punya, kalau tidak Opus terbaik",
         "~35 MB",
         true,
     ),
@@ -1152,6 +1152,8 @@ object AppSettings {
         hideHomeVideos.value = true
         homeSpeedDial.value = true
         highPerformanceMode.value = false
+        playerTheme.value = PlayerTheme.DEFAULT
+        signatureApiEnabled.value = false
         updateEffectiveSpotifyCanvasSettings()
     }
 

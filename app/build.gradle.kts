@@ -161,6 +161,18 @@ android {
         // fails the release build outright at validateSigningRelease — which is
         // exactly the failure the unsigned fallback above exists to avoid, so
         // the keystore has to be looked for rather than assumed.
+        // Echo's fixed signing key, supplied by CI secrets so every build
+        // carries the same signature and installs over the previous one.
+        val echoStore = System.getenv("ECHO_KEYSTORE_PATH")?.let { file(it) }
+        if (echoStore != null && echoStore.exists()) {
+            create("echo") {
+                storeFile = echoStore
+                storePassword = System.getenv("ECHO_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("ECHO_KEY_ALIAS")
+                keyPassword = System.getenv("ECHO_KEY_PASSWORD")
+                storeType = "PKCS12"
+            }
+        }
         val store = signing.getProperty("storeFile")?.let { rootProject.file(it) }
         if (store != null && store.exists()) {
             create("release") {
@@ -213,7 +225,7 @@ android {
          */
         create("benchmark") {
             initWith(getByName("release"))
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("echo") ?: signingConfigs.getByName("debug")
             applicationIdSuffix = ".benchmark"
             matchingFallbacks += listOf("release")
         }
