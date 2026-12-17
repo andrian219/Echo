@@ -1,7 +1,7 @@
 package com.music.bitchord.ui
 
 import android.widget.Toast
-import androidx.compose.material3.AlertDialog
+import com.music.bitchord.ui.components.SpotifyConfirmSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -40,7 +40,7 @@ fun UpdateDialog(update: UpdateChecker.Update, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var progress by remember { mutableStateOf<Int?>(null) }
-    AlertDialog(
+    SpotifyConfirmSheet(
         onDismissRequest = { if (progress == null) onDismiss() },
         title = { Text(stringResource(R.string.update_available_title, update.version)) },
         text = {

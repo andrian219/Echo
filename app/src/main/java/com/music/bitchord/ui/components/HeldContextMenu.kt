@@ -241,15 +241,12 @@ fun <T : Any> HeldContextMenu(
                 Modifier
                     // Taps between rows land on the menu, not the scrim under it.
                     .pointerInput(Unit) {}
-                    // The same frosted plate the held item sits on, so the
-                    // item and its menu read as one thing lifted off the page.
-                    .iosMenuPanel(fillOverride = plate, rimOverride = hairline)
-                    .padding(vertical = 8.dp),
+                    // Spotify-style bottom sheet: opaque charcoal, rounded top.
+                    .iosMenuPanel()
+                    .padding(bottom = 20.dp),
             ) {
-                // Added onto the plate, on a dark one only: see [IosMenuPopover].
-                Column(Modifier.additiveChrome(dark && !plain)) {
-                    actions(menuItem)
-                }
+                SheetGrabHandle()
+                actions(menuItem)
             }
         },
     ) { measurables, constraints ->
@@ -271,47 +268,28 @@ fun <T : Any> HeldContextMenu(
         val plateW = (itemBounds.width.roundToInt() + pad * 2).coerceAtLeast(1)
         val plateH = (itemBounds.height.roundToInt() + pad * 2).coerceAtLeast(1)
         val card = measurables[1].measure(Constraints.fixed(plateW, plateH))
-        val liftScale = ((width - margin * 2f) / plateW).coerceAtMost(1f)
+        val liftScale = minOf(
+            (width - margin * 2f) / plateW,
+            160.dp.toPx() / plateH,
+            1f,
+        )
         val visualW = plateW * liftScale
         val visualH = plateH * liftScale
 
-        val menuWidth = (width - margin * 2).coerceAtMost(IosMenuWidth.roundToPx()).coerceAtLeast(0)
+        val menuWidth = width
         val menuMaxHeight = (bottom - top - visualH.roundToInt() - gap).coerceAtLeast(0)
         val menu = measurables[2].measure(
             Constraints(minWidth = menuWidth, maxWidth = menuWidth, maxHeight = menuMaxHeight),
         )
 
-        // Where the lifted item rests. It stays where it was held whenever the
-        // menu fits beside it; the menu goes below by preference and above
-        // when the item is low on screen, and only when neither fits does the
-        // item climb to make room.
-        val visualLeft = (itemBounds.center.x - visualW / 2f)
-            .coerceIn(margin.toFloat(), (width - margin - visualW).coerceAtLeast(margin.toFloat()))
-        var visualTop = (itemBounds.center.y - visualH / 2f)
-            .coerceIn(top.toFloat(), (bottom - visualH).coerceAtLeast(top.toFloat()))
-        val menuBelow: Boolean
-        when {
-            visualTop + visualH + gap + menu.height <= bottom -> menuBelow = true
-            visualTop - gap - menu.height >= top -> menuBelow = false
-            else -> {
-                menuBelow = true
-                visualTop = (bottom - menu.height - gap - visualH).coerceAtLeast(top.toFloat())
-            }
-        }
+        // The sheet rests on the bottom edge; the lifted item floats centred
+        // just above it, capped in height so the sheet keeps its room.
+        val menuX = 0
+        val menuY = (height - menu.height).coerceAtLeast(top)
+        val visualLeft = ((width - visualW) / 2f).coerceAtLeast(margin.toFloat())
+        val visualTop = (menuY - gap - visualH).coerceAtLeast(top.toFloat())
         val visualCenterX = visualLeft + visualW / 2f
         val visualCenterY = visualTop + visualH / 2f
-
-        // The menu hangs off the item's nearer edge: its start for an item on
-        // the left of the screen, its end for one on the right — a grid's
-        // right-hand column keeps its menu under itself.
-        val alignEnd = visualCenterX > width / 2f
-        val menuX = (if (alignEnd) visualLeft + visualW - menuWidth else visualLeft).roundToInt()
-            .coerceIn(margin, (width - margin - menuWidth).coerceAtLeast(margin))
-        val menuY = if (menuBelow) {
-            (visualTop + visualH + gap).roundToInt()
-        } else {
-            (visualTop - gap - menu.height).roundToInt()
-        }
 
         // The card is placed at its natural size and scaled about its centre,
         // so its centre is where the visual rectangle's is.
@@ -345,17 +323,8 @@ fun <T : Any> HeldContextMenu(
                 val p = progress.value
                 alpha = ((p - 0.1f) / 0.9f).coerceIn(0f, 1f)
                 if (!reduceMotion) {
-                    // Grows out of the corner nearest the item, and travels
-                    // with it.
-                    transformOrigin = TransformOrigin(
-                        pivotFractionX = if (alignEnd) 1f else 0f,
-                        pivotFractionY = if (menuBelow) 0f else 1f,
-                    )
-                    val scale = lerp(0.55f, 1f, p)
-                    scaleX = scale
-                    scaleY = scale
-                    translationX = lerp(fromDx, 0f, p)
-                    translationY = lerp(fromDy, 0f, p)
+                    // The sheet slides up from the bottom edge.
+                    translationY = (1f - p) * menu.height
                 }
             }
         }

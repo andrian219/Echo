@@ -102,12 +102,12 @@ data class IosMenuColors(
 
 private val DarkMenu = IosMenuColors(
     dark = true,
-    fill = Color(0xFF1C1C1E),
+    fill = Color(0xFF1F1F1F),
     rim = Color.White.copy(alpha = 0.10f),
     // Below full strength for [additiveChrome], which both panels draw their
     // rows through here: solid white would stay solid white under it.
-    label = Color.White.copy(alpha = 0.75f),
-    secondaryLabel = Color.White.copy(alpha = 0.60f),
+    label = Color.White,
+    secondaryLabel = Color.White.copy(alpha = 0.70f),
     separator = Color.White.copy(alpha = 0.10f),
     pressed = Color.White.copy(alpha = 0.10f),
 )
@@ -140,10 +140,10 @@ fun iosMenuColors(): IosMenuColors {
 }
 
 /** The panel's silhouette: a large, continuously curved corner. */
-val IosMenuShape: Shape = RoundedCornerShape(30.dp).continuous()
+val IosMenuShape: Shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
 
 /** [IosMenuShape]'s plain rounded-rect twin, for a shadow drawn while it scales. */
-private val IosMenuShadowShape: Shape = RoundedCornerShape(30.dp)
+private val IosMenuShadowShape: Shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
 
 /** Wide enough for "Remove from listening history" on one line or two. */
 val IosMenuWidth = 256.dp
@@ -238,18 +238,19 @@ private const val STILL_WAIT_MS = 150L
 /** The break between groups: a hairline inset from the panel's edges, with air either side. */
 @Composable
 fun IosMenuSeparator(colors: IosMenuColors = iosMenuColors()) {
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .height(17.dp)
-            .padding(horizontal = 18.dp),
-        contentAlignment = Alignment.Center,
-    ) {
+    Spacer(Modifier.fillMaxWidth().height(10.dp))
+}
+
+/** The grab handle at the top of the sheet. */
+@Composable
+fun SheetGrabHandle() {
+    Box(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 4.dp), contentAlignment = Alignment.Center) {
         Box(
             Modifier
-                .fillMaxWidth()
-                .height(1.dp)
-                .background(colors.separator),
+                .width(36.dp)
+                .height(4.dp)
+                .clip(RoundedCornerShape(2.dp))
+                .background(iosMenuColors().label.copy(alpha = 0.35f)),
         )
     }
 }
@@ -532,12 +533,7 @@ fun <T : Any> IosMenuPopover(
                 Modifier
                     // Taps between rows land on the panel, not the scrim under it.
                     .pointerInput(Unit) {}
-                    .iosMenuPanel(
-                        translucent = true,
-                        backdrop = backdrop,
-                        hazeState = hazeState,
-                        castsShadow = false,
-                    ),
+                    .iosMenuPanel(castsShadow = false),
                 propagateMinConstraints = true,
             ) {
                 // The rows in a layer of their own. The frost under them is
@@ -558,8 +554,9 @@ fun <T : Any> IosMenuPopover(
                                 Modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
                             },
                         )
-                        .padding(vertical = 8.dp),
+                        .padding(bottom = 20.dp),
                 ) {
+                    SheetGrabHandle()
                     content(menuItem)
                 }
             }
@@ -572,27 +569,21 @@ fun <T : Any> IosMenuPopover(
         val bottom = height - insets.getBottom(this) - 12.dp.roundToPx()
 
         val scrimPlaceable = measurables[0].measure(Constraints.fixed(width, height))
-        val panelWidth = IosMenuWidth.roundToPx().coerceAtMost(width - margin * 2)
+        val panelWidth = width
         val panel = measurables[2].measure(
             Constraints(minWidth = panelWidth, maxWidth = panelWidth, maxHeight = (bottom - top).coerceAtLeast(0)),
         )
         val shadowPlate = measurables[1].measure(Constraints.fixed(panel.width, panel.height))
-        val anchorBounds = menuAnchor?.translate(-overlayOffset)
-        val right = anchorBounds?.right?.roundToInt() ?: (width - margin)
-        val panelX = (right - panel.width)
-            .coerceIn(margin, (width - margin - panel.width).coerceAtLeast(margin))
-        val lowest = (bottom - panel.height).coerceAtLeast(top)
-        val hangsDown = anchorBounds != null && anchorBounds.center.y < height / 2f
-        val panelY = if (hangsDown) anchorBounds.top.roundToInt().coerceIn(top, lowest) else lowest
+        val panelX = 0
+        val panelY = (height - panel.height).coerceAtLeast(top)
 
+        val panelHeight = panel.height
         val growth: GraphicsLayerScope.() -> Unit = {
             val p = progress.value
             alpha = (p * 2.5f).coerceIn(0f, 1f)
             if (!reduceMotion) {
-                transformOrigin = TransformOrigin(1f, if (hangsDown) 0f else 1f)
-                val scale = lerp(0.3f, 1f, p)
-                scaleX = scale
-                scaleY = scale
+                // The sheet slides up from the bottom edge, Spotify-style.
+                translationY = (1f - p) * panelHeight
             }
         }
         layout(width, height) {

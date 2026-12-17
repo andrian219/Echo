@@ -4590,7 +4590,7 @@ private fun BitChordApp(
         // One body for every frame the track menu comes in: the panel hung off
         // a ⋮ or the player's ⋯, and the one a held row lifts into. Every
         // callback below is the same in each; only the frame differs.
-        val songMenuBody: @Composable (Song) -> Unit = { heldSong ->
+        val songMenuBody: @Composable (Song, Boolean) -> Unit = { heldSong, showHeader ->
             // Set by whoever opened it — see [menuFromPlayer]. It cannot be
             // read off the player's own visibility any more, because on a
             // tablet the player is visible whatever the menu was opened from.
@@ -4775,6 +4775,7 @@ private fun BitChordApp(
             }
             SongActionsMenu(
                 song = song,
+                showHeader = showHeader,
                 fromQueue = fromQueue,
                 signedIn = signedIn,
                 likeStatus = likeStatusOf(song),
@@ -5167,7 +5168,7 @@ private fun BitChordApp(
                         onDismiss = { songActions = null },
                         backdrop = if (playerLiveCanvas) livePlayerBackdrop else playerBackdrop,
                     ) { song ->
-                        songMenuBody(song)
+                        songMenuBody(song, true)
                     }
                     HeldContextMenu(
                         item = songActions?.takeIf { menuFromPlayer },
@@ -5186,7 +5187,7 @@ private fun BitChordApp(
                             }
                         },
                     ) { song ->
-                        songMenuBody(song)
+                        songMenuBody(song, false)
                     }
                 }
             }
@@ -5268,7 +5269,7 @@ private fun BitChordApp(
                     }
                 },
             ) { song ->
-                songMenuBody(song)
+                songMenuBody(song, false)
             }
             // A tap on a ⋮ — or on the player's ⋯ while the player is part of the
             // page, as on a tablet — hangs the same menu off that button. While the
@@ -5286,7 +5287,7 @@ private fun BitChordApp(
                 backdrop = pageBackdrop,
                 hazeState = hazeState,
             ) { song ->
-                songMenuBody(song)
+                songMenuBody(song, true)
             }
             // A closed menu forgets where it was held and what it hung off, so
             // whatever opens it next starts from nothing.
@@ -5501,7 +5502,7 @@ private fun BitChordApp(
         // overflow. What a track's long-press menu is to one song, this is to
         // the whole release — the queue rows above all.
         // One body for every frame alike — see songMenuBody.
-        val browseMenuBody: @Composable (BrowseTarget) -> Unit = { target ->
+        val browseMenuBody: @Composable (BrowseTarget, Boolean) -> Unit = { target, showHeader ->
             // Every row here closes the menu first: the tracks may still have to
             // be fetched, and leaving the sheet up over a request nothing on it
             // reports on reads as a tap that didn't land.
@@ -5555,6 +5556,7 @@ private fun BitChordApp(
             // refused it) is the user's to rename and delete as well.
             val importEditable = localPlaylists.firstOrNull { it.browseId == target.browseId }
             BrowseActionsMenu(
+                showHeader = showHeader,
                 // The live answer, not the one the target was built with.
                 target = target.copy(
                     playlist = playlist ?: offlineEditable?.let {
@@ -5751,7 +5753,7 @@ private fun BitChordApp(
                     onDismissRequest = { browseActions = null },
                     containerColor = MaterialTheme.colorScheme.background,
                 ) {
-                    browseMenuBody(target)
+                    browseMenuBody(target, false)
                 }
             }
             HeldContextMenu(
@@ -5774,7 +5776,7 @@ private fun BitChordApp(
                     }
                 },
             ) { target ->
-                browseMenuBody(target)
+                browseMenuBody(target, false)
             }
             // A tap on a ⋯ — the release page's own — hangs the menu off it.
             IosMenuPopover(
@@ -5784,7 +5786,7 @@ private fun BitChordApp(
                 backdrop = pageBackdrop,
                 hazeState = hazeState,
             ) { target ->
-                browseMenuBody(target)
+                browseMenuBody(target, true)
             }
             LaunchedEffect(browseActions == null) {
                 if (browseActions == null) {

@@ -65,14 +65,14 @@ fun QueueActionNoticeHost(
             Surface(
                 color = if (hazeState != null) Color.Transparent else Color(0xFF282828),
                 contentColor = Color.White,
-                shape = RoundedCornerShape(if (hazeState != null) 16.dp else 5.dp),
+                shape = RoundedCornerShape(24.dp),
                 shadowElevation = if (hazeState != null) 0.dp else 4.dp,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp)
                     .padding(bottom = 8.dp)
                     .then(
-                        if (hazeState != null) Modifier.playerBarSurface(RoundedCornerShape(16.dp), hazeState)
+                        if (hazeState != null) Modifier.playerBarSurface(RoundedCornerShape(24.dp), hazeState)
                         else Modifier,
                     )
                     .semantics { liveRegion = LiveRegionMode.Polite },
@@ -83,9 +83,9 @@ fun QueueActionNoticeHost(
                 ) {
                     Text(
                         text = current.message,
-                        style = MaterialTheme.typography.bodyLarge,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = Color.White.copy(alpha = if (hazeState != null) 0.75f else 1f),
-                        modifier = Modifier.weight(1f).padding(vertical = 16.dp),
+                        modifier = Modifier.weight(1f).padding(vertical = 12.dp),
                     )
                     if (actionLabel != null && onAction != null) {
                         TextButton(onClick = onAction) {

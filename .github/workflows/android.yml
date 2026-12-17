@@ -65,22 +65,25 @@ jobs:
         ls -lh app/build/outputs/apk/dev/benchmark/
         APK=$(ls app/build/outputs/apk/dev/benchmark/*arm64-v8a*.apk | head -1)
         echo "APK: $APK"
-        if gh release view "echo-v1.3.7" >/dev/null 2>&1; then
-          gh release delete "echo-v1.3.7" --cleanup-tag --yes
+        if gh release view "echo-v1.3.8-prerelease" >/dev/null 2>&1; then
+          gh release delete "echo-v1.3.8-prerelease" --cleanup-tag --yes
         fi
         cat > /tmp/catatan-rilis.md <<'EOF'
-        # Echo v1.3.7
+        # Echo v1.3.8 (prerelease)
 
-        Rilis resmi.
+        Versi prerelease untuk pengujian. Rilis resmi terbaru tetap v1.3.7.
 
         ## Yang berubah
-        - Perbaikan nama aplikasi pada mode bahasa Inggris: ikon di layar utama dan teks di dalam aplikasi kini menampilkan Echo, bukan nama lama.
-        - Pilihan bahasa Indonesia dan English, sumber Lossless FLAC, dan fitur pemeriksaan pembaruan tetap tersedia. Pembaruan ini ditawarkan di dalam aplikasi.
+        - Menu lagu, album, artis, dan daftar putar kini tampil sebagai lembar bawah bergaya Spotify dengan sampul, judul, dan keterangan di bagian atas.
+        - Dialog konfirmasi tampil sebagai lembar bawah.
+        - Pemberitahuan dalam aplikasi tampil sebagai pil kecil di atas bilah bawah.
+        - Judul bagian antrean dan tombol Bagikan pada halaman lirik dirapikan mengikuti gaya yang sama.
+        - Isi menu, fungsi antrean, lirik, dan langkah masuk tidak berubah.
 
         ## Cara pasang
         Unduh APK di bawah, lalu pasang menimpa versi sebelumnya. Data dan login tetap utuh, tidak perlu menghapus aplikasi terlebih dahulu.
         EOF
-        gh release create "echo-v1.3.7" "$APK" \
-          --title "Echo v1.3.7" \
+        gh release create "echo-v1.3.8-prerelease" "$APK" \
+          --title "Echo v1.3.8 (prerelease)" \
           --notes-file /tmp/catatan-rilis.md \
-          --latest
+          --prerelease

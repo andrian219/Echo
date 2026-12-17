@@ -4510,13 +4510,13 @@ fun NowPlayingScreen(
                                         .align(Alignment.BottomCenter)
                                         .padding(bottom = 28.dp)
                                         .clip(RoundedCornerShape(50))
-                                        .background(Color.Black.copy(alpha = 0.45f))
+                                        .background(Color.White)
                                         .clickable { lyricPicker.beginPicking() }
-                                        .padding(horizontal = 18.dp, vertical = 9.dp),
+                                        .padding(horizontal = 20.dp, vertical = 10.dp),
                                 ) {
                                     Text(
                                         text = stringResource(Res.string.share),
-                                        color = Color.White,
+                                        color = Color.Black,
                                         style = MaterialTheme.typography.labelLarge,
                                         fontWeight = FontWeight.Bold,
                                     )

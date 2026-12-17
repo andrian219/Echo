@@ -151,6 +151,7 @@ fun BrowseActionsMenu(
      */
     onRenameInSheet: (() -> Unit)? = null,
     startRenaming: Boolean = false,
+    showHeader: Boolean = true,
 ) {
     var renaming by remember { mutableStateOf(startRenaming) }
     var confirmingDelete by remember { mutableStateOf(false) }
@@ -173,6 +174,7 @@ fun BrowseActionsMenu(
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState()),
         ) {
+            if (showHeader) SheetBrowseHeader(target.title, target.subtitle, target.thumbnailUrl)
             if (!target.fromCard) {
                 onAddToPlaylists?.let {
                     ActionRow(
