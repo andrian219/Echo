@@ -28,14 +28,19 @@ Berkas APK tersedia untuk diunduh pada halaman Releases. Tombol **Unduh APK** di
 ## Tampilan Aplikasi
 
 <p align="center">
-  <img src="docs/tampilan-beranda.jpg" alt="Beranda Echo" width="180">
-  <img src="docs/tampilan-pemutar.jpg" alt="Pemutar Echo" width="180">
-  <img src="docs/tampilan-cari.jpg" alt="Pencarian Echo" width="180">
-  <img src="docs/tampilan-artis.jpg" alt="Halaman artis Echo" width="180">
+  <img src="docs/tampilan-beranda-pencarian.jpg" alt="Beranda dan pencarian Echo" width="720">
 </p>
 
 <p align="center">
-  <em>Beranda, pemutar, pencarian, dan halaman artis.</em>
+  <em>Beranda dan pencarian.</em>
+</p>
+
+<p align="center">
+  <img src="docs/tampilan-pemutar-artis.jpg" alt="Pemutar dan halaman artis Echo" width="720">
+</p>
+
+<p align="center">
+  <em>Pemutar dan halaman artis.</em>
 </p>
 
 ## Fitur Utama
