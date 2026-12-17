@@ -15,6 +15,14 @@
   <img src="https://img.shields.io/badge/Bahasa-Indonesia-red.svg" alt="Bahasa Indonesia">
 </p>
 
+<p align="center">
+  <a href="https://github.com/andrian219/Echo/releases/download/echo-v1.3.3-prerelease/app-dev-arm64-v8a-benchmark.apk"><img src="https://img.shields.io/badge/Unduh_APK-v1.3.3-1DB954?style=for-the-badge&amp;logo=android&amp;logoColor=white" alt="Unduh APK Echo v1.3.3" height="40"></a>
+</p>
+
+<p align="center">
+  <strong><a href="https://github.com/andrian219/Echo/releases/download/echo-v1.3.3-prerelease/app-dev-arm64-v8a-benchmark.apk">Unduh Echo v1.3.3 untuk Android (arm64, sekitar 21 MB)</a></strong>
+</p>
+
 ## Tentang Echo
 
 Echo adalah aplikasi pemutar musik Android. Antarmuka aplikasi ini dirancang dengan gaya Spotify — latar hitam arang, aksen hijau, dan kartu membulat — sedangkan lagu dan kontennya bersumber dari YouTube Music. Seluruh antarmuka aplikasi menggunakan Bahasa Indonesia.
@@ -46,7 +54,7 @@ Versi terakhir yang dirilis adalah **v1.3.3**. Berkas APK tersedia untuk diunduh
 
 ## Pemasangan
 
-1. Buka halaman **Releases** dan unduh berkas APK versi terakhir. Unduhan dapat dilakukan tanpa masuk ke GitHub.
+1. Unduh berkas APK versi terakhir melalui tombol **Unduh APK** di bagian atas halaman ini, atau langsung melalui tautan berikut: [Unduh Echo v1.3.3](https://github.com/andrian219/Echo/releases/download/echo-v1.3.3-prerelease/app-dev-arm64-v8a-benchmark.apk). Unduhan dapat dilakukan tanpa masuk ke GitHub.
 2. Pasang berkas APK tersebut pada perangkat Android (arm64, Android 8 atau lebih baru).
 3. Pembaruan dapat dipasang menimpa versi sebelumnya tanpa menghapus aplikasi, sehingga data dan status masuk tetap tersimpan.
 
