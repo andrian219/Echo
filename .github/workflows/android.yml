@@ -65,22 +65,22 @@ jobs:
         ls -lh app/build/outputs/apk/dev/benchmark/
         APK=$(ls app/build/outputs/apk/dev/benchmark/*arm64-v8a*.apk | head -1)
         echo "APK: $APK"
-        if gh release view "echo-v1.3.7-prerelease" >/dev/null 2>&1; then
-          gh release delete "echo-v1.3.7-prerelease" --cleanup-tag --yes
+        if gh release view "echo-v1.3.7" >/dev/null 2>&1; then
+          gh release delete "echo-v1.3.7" --cleanup-tag --yes
         fi
         cat > /tmp/catatan-rilis.md <<'EOF'
-        # Echo v1.3.7 (prerelease)
+        # Echo v1.3.7
 
-        Prerelease untuk pengujian. Rilis resmi tetap v1.3.6 sampai pengujian selesai.
+        Rilis resmi.
 
         ## Yang berubah
         - Perbaikan nama aplikasi pada mode bahasa Inggris: ikon di layar utama dan teks di dalam aplikasi kini menampilkan Echo, bukan nama lama.
-        - Pilihan bahasa Indonesia dan English, sumber Lossless FLAC, dan fitur pemeriksaan pembaruan tetap tersedia. Prerelease ini tidak ditawarkan sebagai pembaruan di dalam aplikasi.
+        - Pilihan bahasa Indonesia dan English, sumber Lossless FLAC, dan fitur pemeriksaan pembaruan tetap tersedia. Pembaruan ini ditawarkan di dalam aplikasi.
 
         ## Cara pasang
         Unduh APK di bawah, lalu pasang menimpa versi sebelumnya. Data dan login tetap utuh, tidak perlu menghapus aplikasi terlebih dahulu.
         EOF
-        gh release create "echo-v1.3.7-prerelease" "$APK" \
-          --title "Echo v1.3.7 (prerelease)" \
+        gh release create "echo-v1.3.7" "$APK" \
+          --title "Echo v1.3.7" \
           --notes-file /tmp/catatan-rilis.md \
-          --prerelease
+          --latest
