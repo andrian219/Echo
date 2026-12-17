@@ -13,6 +13,7 @@
   <a href="https://github.com/andrian219/Echo/releases"><img src="https://img.shields.io/badge/Platform-Android-3DDC84?logo=android&amp;logoColor=white" alt="Platform Android"></a>
   <a href="https://github.com/andrian219/Echo/releases"><img src="https://img.shields.io/badge/Versi-Terbaru-informational.svg" alt="Versi terbaru"></a>
   <img src="https://img.shields.io/badge/Bahasa-Indonesia-red.svg" alt="Bahasa Indonesia">
+  <a href="https://github.com/andrian219/Echo/releases"><img src="https://img.shields.io/github/downloads/andrian219/Echo/total?label=Unduhan" alt="Jumlah unduhan"></a>
 </p>
 
 <p align="center">
