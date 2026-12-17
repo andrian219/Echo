@@ -244,7 +244,7 @@ fun HomeScreen(
             }
             if (onChipSelect != null) {
                 item(key = "home-chips") {
-                    HomeChipRow(chips, selectedChip, onChipSelect)
+                    HomeChipRow(selectedChip, onChipSelect)
                 }
             }
             // Speed dial leads Home once the feed lands (see
@@ -344,7 +344,6 @@ fun HomeScreen(
  */
 @Composable
 private fun HomeChipRow(
-    chips: List<HomeChip>,
     selected: HomeChip?,
     onSelect: (HomeChip?) -> Unit,
 ) {

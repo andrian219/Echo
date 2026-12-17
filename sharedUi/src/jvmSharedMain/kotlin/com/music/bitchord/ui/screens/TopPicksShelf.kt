@@ -98,7 +98,6 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
@@ -289,29 +288,24 @@ private fun TopPickCard(
             .thumbnailBorder(TopPickShape)
             .background(MaterialTheme.colorScheme.surfaceVariant),
       ) {
-        val eyebrowColor: Color
         val branded: Boolean
         when (pick.kind) {
             TopPickKind.PERSONAL_STATION -> {
                 PersonalStationArt(Modifier.fillMaxSize())
-                eyebrowColor = Color(0xFFFFD2DA)
                 branded = true
             }
             TopPickKind.DISCOVERY_STATION -> {
                 DiscoveryStationArt(Modifier.fillMaxSize())
-                eyebrowColor = Color(0xFFCDBDFF)
                 branded = true
             }
             TopPickKind.MOOD -> {
                 val style = (pick.mood ?: TopPickMood.FEEL_GOOD).style()
                 MoodArt(pick.mood ?: TopPickMood.FEEL_GOOD, style, Modifier.fillMaxSize())
-                eyebrowColor = style.eyebrow
                 branded = true
             }
             TopPickKind.ARTIST_AND_SIMILAR -> {
                 val palette = collagePalette(pick.artistName.orEmpty())
                 ArtistCollageArt(pick.images, palette, Modifier.fillMaxSize())
-                eyebrowColor = palette.eyebrow
                 branded = true
             }
             TopPickKind.LATEST_RELEASE, TopPickKind.NEW_RELEASE_MIX -> {
@@ -325,7 +319,6 @@ private fun TopPickCard(
                         }
                     },
                 )
-                eyebrowColor = PhotoEyebrow
                 branded = false
             }
             TopPickKind.FEATURED_ARTIST -> {
@@ -350,7 +343,6 @@ private fun TopPickCard(
                             ),
                         ),
                 )
-                eyebrowColor = PhotoEyebrow
                 branded = false
             }
         }
@@ -367,12 +359,12 @@ private fun TopPickCard(
             )
         }
       }
-        CardCaption(text, eyebrowColor, Modifier.padding(top = 8.dp))
+        CardCaption(text, Modifier.padding(top = 8.dp))
     }
 }
 
 @Composable
-private fun CardCaption(text: CardText, eyebrowColor: Color, modifier: Modifier) {
+private fun CardCaption(text: CardText, modifier: Modifier) {
     Column(
         modifier = modifier.fillMaxWidth(),
     ) {
@@ -406,8 +398,6 @@ private fun CardCaption(text: CardText, eyebrowColor: Color, modifier: Modifier)
     }
 }
 
-/** The line above the title on a photo card: white, let through, as on Apple Music's phone app. */
-private val PhotoEyebrow = Color.White.copy(alpha = 0.62f)
 
 /**
  * A release's card, as Apple Music draws one: the cover whole, as a square at
