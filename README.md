@@ -11,7 +11,7 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/Lisensi-GPL--3.0-blue.svg" alt="Lisensi GPL-3.0"></a>
   <a href="https://github.com/andrian219/Echo/releases"><img src="https://img.shields.io/badge/Platform-Android-3DDC84?logo=android&amp;logoColor=white" alt="Platform Android"></a>
-  <a href="https://github.com/andrian219/Echo/releases"><img src="https://img.shields.io/badge/Versi-Terbaru-informational.svg" alt="Versi terbaru"></a>
+  <a href="https://github.com/andrian219/Echo/releases/latest"><img src="https://img.shields.io/github/v/release/andrian219/Echo?label=Versi&amp;display_name=release&amp;color=informational" alt="Versi terbaru"></a>
   <a href="https://github.com/andrian219/Echo/releases"><img src="https://img.shields.io/github/downloads/andrian219/Echo/total?label=Unduhan" alt="Jumlah unduhan"></a>
 </p>
 
