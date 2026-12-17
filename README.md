@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/andrian219/Echo/releases/latest/download/app-dev-arm64-v8a-benchmark.apk"><img src="https://img.shields.io/badge/Unduh_APK-Terbaru-1DB954?style=for-the-badge&amp;logo=android&amp;logoColor=white" alt="Unduh APK Echo terbaru" height="40"></a>
+  <a href="https://github.com/andrian219/Echo/releases/latest"><img src="https://img.shields.io/badge/Unduh_APK-Terbaru-1DB954?style=for-the-badge&amp;logo=android&amp;logoColor=white" alt="Unduh APK Echo terbaru" height="40"></a>
 </p>
 
 ## Tentang Echo

@@ -37,7 +37,9 @@ object UpdateChecker {
 
     private const val LATEST_URL =
         "https://api.github.com/repos/andrian219/Echo/releases/latest"
-    private const val APK_ASSET = "app-dev-arm64-v8a-benchmark.apk"
+    // Release assets are named echo-<version>.apk; the old benchmark name is
+    // still accepted so older releases remain updatable.
+    private const val OLD_APK_ASSET = "app-dev-arm64-v8a-benchmark.apk"
     private const val PREFS = "echo_update"
     private const val KEY_LAST_CHECK = "last_check_ms"
     private const val DAY_MS = 24L * 60 * 60 * 1000
@@ -75,7 +77,7 @@ object UpdateChecker {
                     if (!isNewer(latest, installed)) return@use Result.UpToDate
                     val apkUrl = release["assets"]?.jsonArray
                         ?.map { it.jsonObject }
-                        ?.firstOrNull { it["name"]?.jsonPrimitive?.content == APK_ASSET }
+                        ?.firstOrNull { val name = it["name"]?.jsonPrimitive?.content; name == "echo-$latest.apk" || name == OLD_APK_ASSET }
                         ?.get("browser_download_url")?.jsonPrimitive?.content
                         ?: return@use Result.Failed
                     Result.Available(Update(latest, apkUrl))

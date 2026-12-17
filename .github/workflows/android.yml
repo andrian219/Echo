@@ -64,7 +64,17 @@ jobs:
       run: |
         ls -lh app/build/outputs/apk/dev/benchmark/
         APK=$(ls app/build/outputs/apk/dev/benchmark/*arm64-v8a*.apk | head -1)
-        echo "APK: $APK"
+        VERSION=$(grep -oP 'bitchordVersionName"\] = "\K[^"]+' build.gradle.kts)
+        NAMED_APK="/tmp/echo-$VERSION.apk"
+        cp "$APK" "$NAMED_APK"
+        ASSETS=("$NAMED_APK")
+        # Peralihan satu rilis: pemeriksa update v1.3.5-v1.3.7 hanya mencari
+        # nama lama, jadi v1.3.8 juga membawa salinan nama lama.
+        if [ "$VERSION" = "1.3.8" ]; then
+          cp "$APK" "/tmp/app-dev-arm64-v8a-benchmark.apk"
+          ASSETS+=("/tmp/app-dev-arm64-v8a-benchmark.apk")
+        fi
+        echo "APK: $APK -> $NAMED_APK"
         if gh release view "echo-v1.3.8-prerelease" >/dev/null 2>&1; then
           gh release delete "echo-v1.3.8-prerelease" --cleanup-tag --yes
         fi
@@ -83,7 +93,7 @@ jobs:
         ## Cara pasang
         Unduh APK di bawah, lalu pasang menimpa versi sebelumnya. Data dan login tetap utuh, tidak perlu menghapus aplikasi terlebih dahulu.
         EOF
-        gh release create "echo-v1.3.8-prerelease" "$APK" \
+        gh release create "echo-v1.3.8-prerelease" "${ASSETS[@]}" \
           --title "Echo v1.3.8 (prerelease)" \
           --notes-file /tmp/catatan-rilis.md \
           --prerelease
