@@ -79,10 +79,20 @@ jobs:
         if gh release view "$TAG" >/dev/null 2>&1; then
           gh release delete "$TAG" --cleanup-tag --yes
         fi
+        # Versi -beta. terbit prerelease; versi bersih terbit resmi + Latest.
+        if [[ "$VERSION" == *"-beta."* ]]; then
+          JUDUL="Echo $VERSION (prerelease)"
+          PEMBUKA="Versi prerelease untuk pengujian."
+          BENDERA=(--prerelease)
+        else
+          JUDUL="Echo v$VERSION"
+          PEMBUKA="Rilis resmi Echo v$VERSION."
+          BENDERA=(--latest)
+        fi
         cat > /tmp/catatan-rilis.md <<EOF
-        # Echo $VERSION (prerelease)
+        # $JUDUL
 
-        Versi prerelease untuk pengujian. Rilis resmi terbaru tetap v1.3.8.
+        $PEMBUKA
 
         ## Yang berubah
         - Filter Video kembali di pencarian, supaya video YouTube biasa seperti versi speed up dan unggahan penggemar muncul dan bisa diputar audionya.
@@ -92,6 +102,6 @@ jobs:
         Unduh APK di bawah, lalu pasang menimpa versi sebelumnya. Data dan login tetap utuh, tidak perlu menghapus aplikasi terlebih dahulu.
         EOF
         gh release create "$TAG" "${ASSETS[@]}" \
-          --title "Echo $VERSION (prerelease)" \
+          --title "$JUDUL" \
           --notes-file /tmp/catatan-rilis.md \
-          --prerelease
+          "${BENDERA[@]}"
