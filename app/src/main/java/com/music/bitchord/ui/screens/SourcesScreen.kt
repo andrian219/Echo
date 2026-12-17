@@ -665,6 +665,7 @@ private fun AddSourceRow(onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .settingsCard()
             .clickable(onClick = onClick)
             .heightIn(min = 60.dp)
             .padding(horizontal = ROW_INSET, vertical = 10.dp),
@@ -734,6 +735,7 @@ private fun BluetoothCodecPermissionRow() {
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .settingsCard()
             .clickable {
                 if (denied) {
                     context.startActivity(
@@ -792,6 +794,7 @@ private fun BluetoothCodecUpgradeRow(current: String, better: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .settingsCard()
             .clickable { CodecSettings.open(context) }
             .heightIn(min = 60.dp)
             .padding(horizontal = ROW_INSET, vertical = 10.dp),
@@ -856,6 +859,7 @@ private fun SourceRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .settingsCard()
             .clickable(enabled = onClick != null) { onClick?.invoke() }
             .heightIn(min = 60.dp)
             .padding(horizontal = ROW_INSET, vertical = 10.dp),

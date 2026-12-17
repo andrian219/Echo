@@ -559,7 +559,7 @@ private fun RichPresencePreview(
     val title = song?.title ?: stringResource(R.string.widget_preview_title)
     val artist = song?.artist ?: stringResource(R.string.widget_preview_artist)
 
-    Column(Modifier.fillMaxWidth().padding(16.dp)) {
+    Column(Modifier.fillMaxWidth().settingsCard().padding(16.dp)) {
         Text(
             text = "$verb $heading".uppercase(Locale.ROOT),
             style = MaterialTheme.typography.labelSmall,

@@ -397,7 +397,12 @@ private fun ProgressBlock(progress: DriveBackup.Progress) {
         ) to step.done.fractionOf(step.total)
         ReplaySync.Step.Restoring -> stringResource(R.string.drive_backup_restoring) to null
     }
-    Column(Modifier.padding(horizontal = ROW_INSET, vertical = 14.dp)) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .settingsCard()
+            .padding(horizontal = ROW_INSET, vertical = 14.dp),
+    ) {
         Text(
             text = if (fraction != null) "$text · ${(fraction * 100).toInt()}%" else text,
             style = MaterialTheme.typography.bodyMedium,

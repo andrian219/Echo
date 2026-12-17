@@ -2364,7 +2364,7 @@ internal fun AccountCard(
             .fillMaxWidth()
             .then(
                 if (grouped) {
-                    Modifier
+                    Modifier.settingsCard()
                 } else {
                     Modifier
                         .padding(horizontal = GROUP_INSET)
@@ -2546,6 +2546,11 @@ private fun bitPerfectSubtitle(mode: BitPerfectMode, status: BitPerfectOutput.St
 // ---- Building blocks --------------------------------------------------------
 
 internal val GroupShape = RoundedCornerShape(16.dp)
+
+/** One separate Spotify-style card: dark grey, rounded, on the charcoal page. */
+@Composable
+internal fun Modifier.settingsCard(): Modifier =
+    this.clip(GroupShape).background(MaterialTheme.colorScheme.surfaceVariant)
 internal val GROUP_INSET = 16.dp
 internal val ROW_INSET = 16.dp
 internal val ICON_SIZE = 24.dp
@@ -2648,15 +2653,13 @@ private inline fun SearchableSettingsGroup(
         topSpacing = if (inPageHeader) 0.dp else topSpacing,
     ) {
         scope.entries.forEachIndexed { index, entry ->
-            when {
-                index > 0 && entry.divided -> RowDivider()
-                // An undivided row is drawn tight to the top because something
-                // it belongs to is usually above it. Filtered down to itself it
-                // has nothing to sit under, so it is given that room back.
-                index == 0 && !entry.divided -> Spacer(Modifier.height(10.dp))
-            }
-            CompositionLocalProvider(LocalSubRowStandalone provides entry.divided) {
-                entry.content()
+            // Every row its own card with a gap, as on the main page — not
+            // every row stacked in one long card.
+            if (index > 0) Spacer(Modifier.height(12.dp))
+            Column(Modifier.fillMaxWidth().settingsCard()) {
+                CompositionLocalProvider(LocalSubRowStandalone provides entry.divided) {
+                    entry.content()
+                }
             }
         }
     }
@@ -2705,12 +2708,12 @@ internal fun SettingsGroup(
     } else {
         Spacer(Modifier.height(topSpacing))
     }
+    // No card of its own: each row inside draws its own separate card,
+    // with RowDivider leaving the gap between them.
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = GROUP_INSET)
-            .clip(GroupShape)
-            .background(MaterialTheme.colorScheme.surfaceVariant),
+            .padding(horizontal = GROUP_INSET),
     ) {
         content()
     }
@@ -2730,11 +2733,8 @@ internal fun SettingsGroup(
 
 @Composable
 internal fun RowDivider() {
-    HorizontalDivider(
-        modifier = Modifier.padding(start = TEXT_INSET),
-        thickness = 0.5.dp,
-        color = MaterialTheme.colorScheme.outline,
-    )
+    // The gap between two separate row cards, showing the charcoal page.
+    Spacer(Modifier.height(12.dp))
 }
 
 /**
@@ -2791,6 +2791,7 @@ internal fun SettingsRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .settingsCard()
             .then(if (onClick != null && enabled) Modifier.clickable(onClick = onClick) else Modifier)
             .alpha(if (enabled) 1f else 0.45f)
             .heightIn(min = 52.dp)
@@ -2889,6 +2890,7 @@ internal fun SettingsSubRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .settingsCard()
             .clickable(enabled = enabled) { onCheckedChange(!checked) }
             .alpha(if (enabled) 1f else 0.45f)
             .padding(
@@ -2973,7 +2975,12 @@ internal fun SliderRow(
         activeTrackColor = MaterialTheme.colorScheme.primary,
         inactiveTrackColor = MaterialTheme.colorScheme.outline,
     )
-    Column(Modifier.padding(start = ROW_INSET, end = ROW_INSET, top = 12.dp, bottom = 4.dp)) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .settingsCard()
+            .padding(start = ROW_INSET, end = ROW_INSET, top = 12.dp, bottom = 4.dp),
+    ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
                 imageVector = icon,
@@ -3034,6 +3041,7 @@ internal fun DestructiveRow(
     Box(
         modifier = Modifier
             .fillMaxWidth()
+            .settingsCard()
             .clickable(enabled = enabled, onClick = onClick)
             .padding(vertical = 15.dp),
         contentAlignment = Alignment.Center,
@@ -3263,17 +3271,12 @@ internal fun <T> ChoiceGroup(
     // [SettingsPageTitle], whose own bottom padding is all the room it needs.
     SettingsGroup(header = header, footer = footer, topSpacing = 0.dp) {
         options.forEachIndexed { index, option ->
-            if (index > 0) {
-                HorizontalDivider(
-                    modifier = Modifier.padding(start = ROW_INSET),
-                    thickness = 0.5.dp,
-                    color = MaterialTheme.colorScheme.outline,
-                )
-            }
+            if (index > 0) Spacer(Modifier.height(12.dp))
             val available = enabled(option)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .settingsCard()
                     .clickable(enabled = available) {
                         if (HapticsSettings.enabled) {
                             haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)

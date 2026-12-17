@@ -165,13 +165,15 @@ fun EqualizerScreen(
                             if (focused) R.string.equalizer_focused_footer else R.string.equalizer_broad_footer,
                         ),
                     ) {
-                        TonePad(
-                            x = toneX,
-                            y = toneY,
-                            onChange = { newX, newY -> AppSettings.setEqualizerTone(newX, newY) },
-                            enabled = enabled,
-                        )
-                        ToneReadout(x = toneX, y = toneY)
+                        Column(Modifier.fillMaxWidth().settingsCard()) {
+                            TonePad(
+                                x = toneX,
+                                y = toneY,
+                                onChange = { newX, newY -> AppSettings.setEqualizerTone(newX, newY) },
+                                enabled = enabled,
+                            )
+                            ToneReadout(x = toneX, y = toneY)
+                        }
                         RowDivider()
                         ChoiceRow(
                             label = stringResource(R.string.equalizer_broad),
@@ -466,6 +468,7 @@ private fun ChoiceRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .settingsCard()
             .clickable(enabled = enabled) {
                 if (!selected) {
                     haptics.play(Haptic.Select)
@@ -516,6 +519,7 @@ private fun BandSliders(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .settingsCard()
             .padding(horizontal = ROW_INSET - 4.dp, vertical = 14.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
@@ -705,7 +709,12 @@ private fun BalanceControl(
     val latest by rememberUpdatedState(balance)
     val currentOnChange by rememberUpdatedState(onChange)
 
-    Column(Modifier.padding(horizontal = ROW_INSET, vertical = 14.dp)) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .settingsCard()
+            .padding(horizontal = ROW_INSET, vertical = 14.dp),
+    ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = stringResource(R.string.equalizer_balance_left),

@@ -847,6 +847,7 @@ private fun InAParty(
             letterSpacing = 8.sp,
             modifier = Modifier
                 .fillMaxWidth()
+                .settingsCard()
                 .padding(top = 18.dp, bottom = 14.dp),
         )
         RowDivider()
@@ -875,7 +876,10 @@ private fun InAParty(
     ) {
         if (state.you?.isHost == true) {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = ROW_INSET, vertical = 8.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .settingsCard()
+                    .padding(horizontal = ROW_INSET, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
@@ -1014,6 +1018,7 @@ private fun MemberRow(member: PartyMember, isYou: Boolean, canKick: Boolean = fa
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .settingsCard()
             .heightIn(min = 52.dp)
             .padding(horizontal = ROW_INSET, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -1086,7 +1091,8 @@ private fun PartyActivityList(entries: List<PartyActivity>) {
             modifier = Modifier
                 .fillMaxWidth()
                 .height(156.dp)
-                .background(MaterialTheme.colorScheme.surface)
+                .clip(GroupShape)
+                .background(MaterialTheme.colorScheme.surfaceVariant)
                 .verticalScroll(logScroll)
                 .padding(horizontal = ROW_INSET, vertical = 8.dp),
         ) {

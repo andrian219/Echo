@@ -58,22 +58,22 @@ jobs:
         ls -lh app/build/outputs/apk/dev/benchmark/
         APK=$(ls app/build/outputs/apk/dev/benchmark/*arm64-v8a*.apk | head -1)
         echo "APK: $APK"
-        if gh release view "echo-v1.3.1" >/dev/null 2>&1; then
+        if gh release view "echo-v1.3.2" >/dev/null 2>&1; then
           gh release create "echo-uji-${{ github.run_number }}" "$APK" \
             --title "Echo APK uji (build ${{ github.run_number }})" \
             --notes "Echo: tampang Spotify, Bahasa Indonesia penuh, arm64 saja. Paket com.dev.bitchord.benchmark, kunci tanda tangan tetap Echo." \
             --prerelease
         else
           cat > /tmp/catatan-rilis.md <<'EOF'
-        # Echo v1.3.1
+        # Echo v1.3.2
 
         ## Yang berubah
-        - Tampilan Pengaturan diperbaiki supaya cocok dengan contoh gaya Spotify: tiap kategori sekarang kartu terpisah abu-abu gelap membulat dengan jarak antar kartu di atas latar hitam pekat, judul besar tebal, ikon putih, panah kanan, dan saklar hijau Spotify. Sebelumnya banyak kategori menumpuk dalam satu kartu besar panjang. Berlaku juga untuk subhalaman pengaturan. Isi, susunan, dan fungsi pengaturan tidak berubah.
+        - Isi semua subhalaman Pengaturan sekarang gaya yang sama seperti halaman utama: tiap baris dan kelompok pengaturan jadi kartu terpisah abu-abu gelap membulat dengan jarak antar kartu di atas latar hitam pekat, saklar hijau Spotify, ikon putih, panah kanan. Berlaku untuk semuanya tanpa kecuali — Tampilan, Unduhan, Pemutaran, Preferensi konten, Musik lokal, Penyimpanan, Jaringan, Cadangkan dan Pulihkan, Lainnya, Akun & integrasi, Sumber, Equalizer, Discord, dan halaman pilihan. Tidak ada lagi satu kartu besar berisi banyak baris. Isi, susunan, dan fungsi pengaturan tidak berubah.
 
         ## Cara pasang
-        Unduh APK di bawah (login GitHub dulu, repo privat), lalu pasang menimpa Echo v1.3.0 — data dan login tetap utuh, tidak perlu menghapus aplikasi dulu.
+        Unduh APK di bawah (login GitHub dulu, repo privat), lalu pasang menimpa Echo v1.3.1 — data dan login tetap utuh, tidak perlu menghapus aplikasi dulu.
         EOF
-          gh release create "echo-v1.3.1" "$APK" \
-            --title "Echo v1.3.1" \
+          gh release create "echo-v1.3.2" "$APK" \
+            --title "Echo v1.3.2" \
             --notes-file /tmp/catatan-rilis.md
         fi
