@@ -10,9 +10,9 @@
 
 ## Tentang Echo
 
-Echo adalah aplikasi pemutar musik Android untuk pemakaian pribadi. Antarmuka aplikasi ini dirancang dengan gaya Spotify — latar hitam arang, aksen hijau, dan kartu membulat — sedangkan lagu dan kontennya bersumber dari YouTube Music. Seluruh antarmuka aplikasi menggunakan Bahasa Indonesia.
+Echo adalah aplikasi pemutar musik Android. Antarmuka aplikasi ini dirancang dengan gaya Spotify — latar hitam arang, aksen hijau, dan kartu membulat — sedangkan lagu dan kontennya bersumber dari YouTube Music. Seluruh antarmuka aplikasi menggunakan Bahasa Indonesia.
 
-Versi terakhir yang dirilis adalah **v1.3.3**. Repositori ini bersifat privat, dan berkas APK tersedia pada halaman Releases bagi pemilik akun.
+Versi terakhir yang dirilis adalah **v1.3.3**. Berkas APK tersedia untuk diunduh pada halaman Releases.
 
 ## Tampilan Aplikasi
 
@@ -39,10 +39,9 @@ Versi terakhir yang dirilis adalah **v1.3.3**. Repositori ini bersifat privat, d
 
 ## Pemasangan
 
-1. Masuk ke GitHub dengan akun pemilik repositori.
-2. Buka halaman **Releases** dan unduh berkas APK versi terakhir.
-3. Pasang berkas APK tersebut pada perangkat Android (arm64, Android 8 atau lebih baru).
-4. Pembaruan dapat dipasang menimpa versi sebelumnya tanpa menghapus aplikasi, sehingga data dan status masuk tetap tersimpan.
+1. Buka halaman **Releases** dan unduh berkas APK versi terakhir. Unduhan dapat dilakukan tanpa masuk ke GitHub.
+2. Pasang berkas APK tersebut pada perangkat Android (arm64, Android 8 atau lebih baru).
+3. Pembaruan dapat dipasang menimpa versi sebelumnya tanpa menghapus aplikasi, sehingga data dan status masuk tetap tersimpan.
 
 ## Kebijakan Rilis
 
