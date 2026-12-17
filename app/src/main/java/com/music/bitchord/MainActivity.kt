@@ -170,6 +170,7 @@ import com.music.bitchord.data.scrobbling.ResonanceManager
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.settings.BitPerfectMode
 import com.music.bitchord.ui.AddonBlockedAlert
+import com.music.bitchord.ui.UpdatePrompt
 import com.music.bitchord.data.settings.LibrarySort
 import com.music.bitchord.data.settings.ThemeMode
 import com.music.bitchord.ui.components.AccountProfileSelector
@@ -557,6 +558,9 @@ class MainActivity : AppCompatActivity() {
                         windowHeight = maxHeight,
                         appBackdrop = appBackdrop,
                     )
+                    // Once a day at most, silent unless a newer official
+                    // Echo release exists.
+                    UpdatePrompt()
                     // The Echo logo holds the screen for a beat on launch,
                     // over the home screen already composing behind it.
                     var splashVisible by rememberSaveable { mutableStateOf(true) }

@@ -157,6 +157,8 @@ import com.music.bitchord.ui.performance.resolvePerformanceRefreshRate
 import com.music.bitchord.ui.performance.supportedPerformanceRefreshRates
 import com.music.bitchord.data.model.Account
 import com.music.bitchord.data.LocalMediaRepository
+import com.music.bitchord.data.UpdateChecker
+import com.music.bitchord.ui.UpdateDialog
 import com.music.bitchord.data.NerdStats
 import com.music.bitchord.data.listentogether.ListenTogether
 import com.music.bitchord.data.settings.AppSettings
@@ -435,6 +437,8 @@ fun SettingsScreen(
             context.packageManager.getPackageInfo(context.packageName, 0).versionName
         }.getOrNull() ?: "1.0"
     }
+    var availableUpdate by remember { mutableStateOf<UpdateChecker.Update?>(null) }
+    var checkingUpdate by remember { mutableStateOf(false) }
 
     // Made fresh on every pass rather than remembered: it tallies the rows
     // that answered to the query, and that tally has to start from zero each
@@ -1803,6 +1807,40 @@ fun SettingsScreen(
         // No footer: it only restated the stop-on-close row's own subtitle,
         // which sits four rows above it and says the same thing in fewer words.
         if (shows(SettingsCategory.MISCELLANEOUS)) SearchableSettingsGroup(search, header = stringResource(R.string.miscellaneous)) {
+            val checkForUpdatesTitle = stringResource(R.string.check_for_updates)
+            row(checkForUpdatesTitle, "update", "pembaruan", "versi") {
+                SettingsRow(
+                    icon = SfIcons.Download,
+                    title = checkForUpdatesTitle,
+                    subtitle = if (checkingUpdate) {
+                        stringResource(R.string.update_checking)
+                    } else {
+                        stringResource(R.string.check_for_updates_subtitle, version)
+                    },
+                    onClick = {
+                        if (!checkingUpdate) {
+                            checkingUpdate = true
+                            backupScope.launch {
+                                when (val result = UpdateChecker.check(context, force = true)) {
+                                    is UpdateChecker.Result.Available ->
+                                        availableUpdate = result.update
+                                    UpdateChecker.Result.UpToDate -> Toast.makeText(
+                                        context,
+                                        context.getString(R.string.update_up_to_date),
+                                        Toast.LENGTH_SHORT,
+                                    ).show()
+                                    else -> Toast.makeText(
+                                        context,
+                                        context.getString(R.string.update_check_failed),
+                                        Toast.LENGTH_LONG,
+                                    ).show()
+                                }
+                                checkingUpdate = false
+                            }
+                        }
+                    },
+                )
+            }
             val playNextOnSwipeTitle = stringResource(R.string.play_next_on_swipe)
             row(playNextOnSwipeTitle, "swipe", "queue") {
                 SettingsRow(
@@ -2070,6 +2108,10 @@ fun SettingsScreen(
                 .padding(top = 24.dp, bottom = 8.dp),
         )
         }
+    }
+
+    availableUpdate?.let { update ->
+        UpdateDialog(update) { availableUpdate = null }
     }
 
     // Everything in the Cached songs folder goes with it, so say so first.

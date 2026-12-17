@@ -159,17 +159,23 @@ object SourceRegistry {
 
         val stored = prefs.getString(KEY_SOURCES, null)?.let(::decodeStored) ?: emptyList()
         val jioOptInMigrationDone = prefs.getBoolean(KEY_JIOSAAVN_OPT_IN_V1, false)
-        val after = sourcesForInit(stored, forceJioSaavnOff = !jioOptInMigrationDone)
+        val losslessSeedDone = prefs.getBoolean(KEY_LOSSLESS_SEED_V1, false)
+        val after = sourcesForInit(
+            stored,
+            forceJioSaavnOff = !jioOptInMigrationDone,
+            seedLosslessAddon = !losslessSeedDone,
+        )
 
         // Publish state and the migration marker in one preferences edit. If a
         // process dies after recording the marker but before recording the
         // disabled source, the next launch would otherwise believe the forced
         // opt-out had already happened and silently restore the old on state.
         publish(after, persist = false)
-        if (after != stored || !jioOptInMigrationDone) {
+        if (after != stored || !jioOptInMigrationDone || !losslessSeedDone) {
             prefs.edit()
                 .putString(KEY_SOURCES, json.encodeToString(ListSerializer(SourceConfig.serializer()), after))
                 .putBoolean(KEY_JIOSAAVN_OPT_IN_V1, true)
+                .putBoolean(KEY_LOSSLESS_SEED_V1, true)
                 .apply()
         }
     }
@@ -185,13 +191,34 @@ object SourceRegistry {
     internal fun sourcesForInit(
         stored: List<SourceConfig>,
         forceJioSaavnOff: Boolean,
+        seedLosslessAddon: Boolean = false,
     ): List<SourceConfig> {
         // Seeded rather than persisted-on-first-write, so a build adding a new
         // built-in kind picks it up for existing installs too. SourceConfig's
         // default is the policy: JioSaavn off, YouTube on.
         val seeded = stored + BUILT_IN_KINDS
             .filter { kind -> stored.none { it.kind == kind } }
-            .map { SourceConfig(kind = it) }
+            .map { SourceConfig(kind = it) } +
+            // The bundled lossless addon, listed but off: nothing contacts it
+            // until the user switches it on. Seeded once (the caller passes
+            // seedLosslessAddon only until its marker is written), so deleting
+            // it stays deleted, and skipped when the user already added the
+            // same address by hand.
+            if (
+                seedLosslessAddon &&
+                stored.none { canonicalUrl(it.baseUrl) == canonicalUrl(LOSSLESS_ADDON_URL) }
+            ) {
+                listOf(
+                    SourceConfig(
+                        kind = SourceKind.ADDON,
+                        label = "Lossless FLAC",
+                        baseUrl = AddonClient.normalizeBase(LOSSLESS_ADDON_URL),
+                        enabled = false,
+                    ),
+                )
+            } else {
+                emptyList()
+            }
 
         // The retired built-in module is removed, while a custom module entered
         // by the user is preserved.
@@ -669,6 +696,9 @@ object SourceRegistry {
     private const val KEY_SOURCES = "sources"
     /** One-shot migration: existing users must explicitly opt in again. */
     private const val KEY_JIOSAAVN_OPT_IN_V1 = "jiosaavn_opt_in_v1"
+    /** One-shot seed of the bundled, switched-off lossless addon. */
+    private const val KEY_LOSSLESS_SEED_V1 = "lossless_seed_v1"
+    private const val LOSSLESS_ADDON_URL = "https://bitchord-hires-addon.vercel.app/manifest.json"
     private const val PREFIX = "src:"
     private const val SEPARATOR = "::"
 }

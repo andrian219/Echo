@@ -65,23 +65,23 @@ jobs:
         ls -lh app/build/outputs/apk/dev/benchmark/
         APK=$(ls app/build/outputs/apk/dev/benchmark/*arm64-v8a*.apk | head -1)
         echo "APK: $APK"
-        if gh release view "echo-v1.3.4" >/dev/null 2>&1; then
-          gh release delete "echo-v1.3.4" --cleanup-tag --yes
+        if gh release view "echo-v1.3.5" >/dev/null 2>&1; then
+          gh release delete "echo-v1.3.5" --cleanup-tag --yes
         fi
         cat > /tmp/catatan-rilis.md <<'EOF'
-        # Echo v1.3.4
+        # Echo v1.3.5
 
         Rilis resmi.
 
         ## Yang berubah
-        - Beranda lebih menyerupai Spotify: pil kategori hanya **Semua** dan **Musik** (kategori suasana tetap tersedia pada halaman Cari), kisi dua kolom daftar putar di bagian atas, dan kartu saran yang sebelumnya besar kini menjadi kartu biasa pada baris **Dibuat untukmu**.
-        - Isi dan saran YouTube Music tidak berubah; yang diubah hanya tata letaknya.
+        - Sumber **Lossless FLAC** kini tercantum pada Pengaturan → Sumber dalam keadaan mati. Nyalakan saklarnya dan atur kualitas audio ke Lossless untuk mendengarkan lagu dalam kualitas FLAC; selama mati, sumber tersebut tidak dihubungi sama sekali. YouTube Music tetap menjadi sumber utama.
+        - Echo kini dapat memeriksa pembaruan sendiri: pemeriksaan otomatis paling sering sekali sehari, dan tombol **Periksa pembaruan** tersedia pada Pengaturan → Lainnya. Bila versi baru tersedia, APK dapat diunduh dan dipasang langsung dari dalam aplikasi.
         - Bilah pengatur suara pada pemutar tetap tersedia di atas kartu lirik.
 
         ## Cara pasang
         Unduh APK di bawah, lalu pasang menimpa versi sebelumnya. Data dan login tetap utuh, tidak perlu menghapus aplikasi terlebih dahulu.
         EOF
-        gh release create "echo-v1.3.4" "$APK" \
-          --title "Echo v1.3.4" \
+        gh release create "echo-v1.3.5" "$APK" \
+          --title "Echo v1.3.5" \
           --notes-file /tmp/catatan-rilis.md \
           --latest

@@ -147,19 +147,21 @@ fun SourcesScreen(
     val health = remember { mutableStateMapOf<String, SourceHealth>() }
     val losslessOutput by LosslessOutput.state.collectAsStateWithLifecycle()
 
-    // Every source that has a server to reach is probed, so an addon gets a
-    // reachability line — which is the only feedback that a URL just pasted in
-    // was any good, and the only place a manifest that fails validation gets to
-    // say why. Except an addon waiting on a lossless output: it is not to be
-    // contacted at all until one is connected, and connecting one re-runs this.
-    val probeKey = configs.filter { it.kind.needsServer }
+    // Every switched-on source that has a server to reach is probed, so an
+    // addon gets a reachability line — which is the only feedback that a URL
+    // just pasted in was any good, and the only place a manifest that fails
+    // validation gets to say why. A switched-off source is not contacted at
+    // all — the bundled lossless addon sits in the list off, and off has to
+    // mean silent — and neither is an addon waiting on a lossless output:
+    // connecting one, or switching a source on, re-runs this.
+    val probeKey = configs.filter { it.kind.needsServer && it.enabled }
         .joinToString {
             "${it.id}@${it.baseUrl}@${it.checkValidLossless}@" +
                 "${it.proxy.mode}@${it.proxy.protocol}@${it.proxy.host}@${it.proxy.port}@" +
                 "${it.proxy.username}@${it.proxy.password.isNotEmpty()}"
         } + "@${losslessOutput.capable}"
     LaunchedEffect(probeKey) {
-        configs.filter { it.kind.needsServer && it.isComplete && !it.awaitsLosslessOutput }.forEach { config ->
+        configs.filter { it.kind.needsServer && it.enabled && it.isComplete && !it.awaitsLosslessOutput }.forEach { config ->
             val source = SourceRegistry.instance(config.id) ?: return@forEach
             health[config.id] = withContext(Dispatchers.IO) {
                 runCatching { source.health() }
@@ -175,7 +177,10 @@ fun SourcesScreen(
             // equal and writes nothing, so there is no loop between this and
             // the [configs] it is reading. A rename on the addon's side is
             // picked up the next time this screen is opened.
-            if (source is AddonSource) {
+            if (source is AddonSource && config.label.isBlank()) {
+                // Only a blank label takes the manifest's name: a label already
+                // there — the user's, or the bundled lossless addon's — is the
+                // name this row was given on purpose.
                 val named = withContext(Dispatchers.IO) { runCatching { source.manifestName() }.getOrNull() }
                 if (named != null && named != config.label) {
                     // Off the stored config, not the one this pass started with:
