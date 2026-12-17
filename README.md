@@ -17,14 +17,14 @@ Versi terakhir yang dirilis adalah **v1.3.3**. Repositori ini bersifat privat, d
 ## Tampilan Aplikasi
 
 <p align="center">
+  <img src="docs/tampilan-beranda.jpg" alt="Beranda Echo" width="200">
+  <img src="docs/tampilan-pemutar.jpg" alt="Pemutar Echo" width="200">
+  <img src="docs/tampilan-cari.jpg" alt="Pencarian Echo" width="200">
   <img src="docs/tampilan-artis.jpg" alt="Halaman artis Echo" width="200">
-  <img src="docs/tampilan-lirik.jpg" alt="Layar lirik Echo" width="200">
-  <img src="docs/tampilan-pengaturan.jpg" alt="Pengaturan tampilan Echo" width="200">
-  <img src="docs/tampilan-unduhan.jpg" alt="Pengaturan unduhan Echo" width="200">
 </p>
 
 <p align="center">
-  <em>Halaman artis, layar lirik, pengaturan tampilan, dan pengaturan unduhan.</em>
+  <em>Beranda, pemutar, pencarian, dan halaman artis.</em>
 </p>
 
 ## Fitur Utama
