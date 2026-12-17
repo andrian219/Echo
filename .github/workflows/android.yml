@@ -65,22 +65,22 @@ jobs:
         ls -lh app/build/outputs/apk/dev/benchmark/
         APK=$(ls app/build/outputs/apk/dev/benchmark/*arm64-v8a*.apk | head -1)
         echo "APK: $APK"
-        if gh release view "echo-v1.3.6-prerelease" >/dev/null 2>&1; then
-          gh release delete "echo-v1.3.6-prerelease" --cleanup-tag --yes
+        if gh release view "echo-v1.3.7-prerelease" >/dev/null 2>&1; then
+          gh release delete "echo-v1.3.7-prerelease" --cleanup-tag --yes
         fi
         cat > /tmp/catatan-rilis.md <<'EOF'
-        # Echo v1.3.6 (prerelease)
+        # Echo v1.3.7 (prerelease)
 
-        Prerelease untuk pengujian. Rilis resmi tetap v1.3.5 sampai pengujian selesai.
+        Prerelease untuk pengujian. Rilis resmi tetap v1.3.6 sampai pengujian selesai.
 
         ## Yang berubah
-        - Echo kini memiliki pilihan bahasa Inggris pada Pengaturan → Lainnya → Bahasa. Bahasa Indonesia tetap menjadi bahasa bawaan untuk pemasangan baru dan pengguna lama, apa pun bahasa sistem perangkat. Ketuk baris Bahasa untuk berpindah antara Indonesia dan English; pilihan tersimpan sesudah aplikasi ditutup dan dibuka kembali.
-        - Sumber Lossless FLAC dan fitur pemeriksaan pembaruan dari v1.3.5 tetap tersedia. Prerelease ini tidak ditawarkan sebagai pembaruan di dalam aplikasi.
+        - Perbaikan nama aplikasi pada mode bahasa Inggris: ikon di layar utama dan teks di dalam aplikasi kini menampilkan Echo, bukan nama lama.
+        - Pilihan bahasa Indonesia dan English, sumber Lossless FLAC, dan fitur pemeriksaan pembaruan tetap tersedia. Prerelease ini tidak ditawarkan sebagai pembaruan di dalam aplikasi.
 
         ## Cara pasang
         Unduh APK di bawah, lalu pasang menimpa versi sebelumnya. Data dan login tetap utuh, tidak perlu menghapus aplikasi terlebih dahulu.
         EOF
-        gh release create "echo-v1.3.6-prerelease" "$APK" \
-          --title "Echo v1.3.6 (prerelease)" \
+        gh release create "echo-v1.3.7-prerelease" "$APK" \
+          --title "Echo v1.3.7 (prerelease)" \
           --notes-file /tmp/catatan-rilis.md \
           --prerelease
