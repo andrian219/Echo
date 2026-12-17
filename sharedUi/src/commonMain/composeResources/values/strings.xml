@@ -240,7 +240,7 @@
     <string name="import_spotify">Impor dari Spotify</string>
     <string name="import_spotify_subtitle">Dari tautan playlist</string>
     <string name="sign_in_with_google">Masuk dengan Google</string>
-    <string name="top_picks_for_you">Pilihan Teratas untuk kamu</string>
+    <string name="top_picks_for_you">Dibuat untukmu</string>
     <string name="top_pick_made_for_you">Dibuat untuk kamu</string>
     <string name="mixes_yours">Mix kamu</string>
     <string name="mixes_none">Belum ada mix. Terus dengarkan, nanti YouTube Music membuatkannya untukmu.</string>

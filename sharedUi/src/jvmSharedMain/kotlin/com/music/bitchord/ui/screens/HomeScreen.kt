@@ -242,7 +242,7 @@ fun HomeScreen(
                     )
                 }
             }
-            if (onChipSelect != null && chips.isNotEmpty()) {
+            if (onChipSelect != null) {
                 item(key = "home-chips") {
                     HomeChipRow(chips, selectedChip, onChipSelect)
                 }
@@ -349,10 +349,10 @@ private fun HomeChipRow(
     onSelect: (HomeChip?) -> Unit,
 ) {
     val haptics = LocalHapticFeedback.current
-    // Spotify's row: "Semua", then "Musik", then a short run of mood chips.
-    // Musik is the same whole feed Semua shows — this app's feed is music
-    // already — so it only carries its own selected state; the rest of the
-    // mood chips live on the search page's browse grid.
+    // Spotify's row: "Semua" and "Musik" only. Musik is the same whole feed
+    // Semua shows — this app's feed is music already — so it only carries its
+    // own selected state; mood categories live on the search page's browse
+    // grid instead of crowding Home.
     var musicPicked by rememberSaveable { mutableStateOf(false) }
     fun tick() {
         if (HapticsSettings.enabled) {
@@ -386,17 +386,6 @@ private fun HomeChipRow(
                 },
             )
         }
-        items(chips.take(HOME_MOOD_CHIP_LIMIT)) { chip ->
-            HomeChipItem(
-                title = chip.title,
-                selected = chip == selected,
-                onClick = {
-                    tick()
-                    musicPicked = false
-                    onSelect(if (chip == selected) null else chip)
-                },
-            )
-        }
     }
 }
 
@@ -422,8 +411,6 @@ private fun HomeChipItem(title: String, selected: Boolean, onClick: () -> Unit) 
     }
 }
 
-/** Mood chips kept on Home; the full set is the search page's browse grid. */
-private const val HOME_MOOD_CHIP_LIMIT = 5
 
 private val ChipShape = RoundedCornerShape(50)
 private val CHIP_SPACING = 8.dp

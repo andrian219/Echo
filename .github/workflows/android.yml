@@ -55,35 +55,33 @@ jobs:
 
     # APK diterbitkan sebagai aset rilis (bukan artifact Actions) supaya tidak
     # kena kuota penyimpanan artifact akun gratis.
+    # Hanya commit bertanda [rilis] (atau workflow_dispatch) yang menerbitkan
+    # rilis, supaya commit dokumentasi tidak menerbitkan ulang APK.
     - name: Terbitkan APK sebagai rilis
+      if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[rilis]')
       env:
-        GH_TOKEN: ${{ github.token }}
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       run: |
         ls -lh app/build/outputs/apk/dev/benchmark/
         APK=$(ls app/build/outputs/apk/dev/benchmark/*arm64-v8a*.apk | head -1)
         echo "APK: $APK"
-        if gh release view "echo-v1.3.3-prerelease" >/dev/null 2>&1; then
-          gh release delete "echo-v1.3.3-prerelease" --cleanup-tag --yes
+        if gh release view "echo-v1.3.4" >/dev/null 2>&1; then
+          gh release delete "echo-v1.3.4" --cleanup-tag --yes
         fi
-        if true; then
-          cat > /tmp/catatan-rilis.md <<'EOF'
-        # Echo v1.3.3 (prerelease)
+        cat > /tmp/catatan-rilis.md <<'EOF'
+        # Echo v1.3.4
 
-        Prerelease untuk diuji dulu — rilis resmi menunggu persetujuan Riel.
+        Rilis resmi.
 
         ## Yang berubah
-        - Dua sumber lirik baru: **SimpMusic** (dicocokkan dari video yang diputar, jadi tidak akan salah versi; ada host cadangan bila host utama menolak wilayah, dan lirik teks biasa sebagai cadangan terakhir) dan **Megalobiz** (LRC per baris buatan komunitas).
-        - Keduanya muncul di Pengaturan > Tampilan > Sumber lirik, bisa diaktifkan/dimatikan dan diurutkan seperti sumber lain, dan langsung aktif untuk pemasangan lama.
-        - Keterangan tiap sumber lirik di daftar itu sekarang Bahasa Indonesia.
-        - Kegagalan satu sumber tidak menghalangi sumber lain; terjemahan dan romanisasi tetap bekerja di atas lirik dari sumber baru.
-        - Tampang Spotify ±90%: Koleksi ("Koleksimu", pil Daftar putar/Artis/Album, Lagu yang Disukai ungu berhati di atas), Pencarian (kotak putih membulat + kisi kategori warna-warni dari data Jelajah), kepala daftar putar/album gradasi warna sampul dengan tombol putar hijau besar, kepala artis foto besar memudar ke hitam dengan Ikuti + putar hijau, bilah bawah tiga tombol Beranda/Cari/Koleksi (Jelajah dan Radio dipindah ke beranda/pencarian, tidak dibuang), mini player tombol hati menggantikan berikutnya, pil beranda Semua/Musik di depan.
-        - Bar pengatur suara di pemutar tetap ada di atas kartu lirik, tidak dihapus.
+        - Beranda lebih menyerupai Spotify: pil kategori hanya **Semua** dan **Musik** (kategori suasana tetap tersedia pada halaman Cari), kisi dua kolom daftar putar di bagian atas, dan kartu saran yang sebelumnya besar kini menjadi kartu biasa pada baris **Dibuat untukmu**.
+        - Isi dan saran YouTube Music tidak berubah; yang diubah hanya tata letaknya.
+        - Bilah pengatur suara pada pemutar tetap tersedia di atas kartu lirik.
 
         ## Cara pasang
-        Unduh APK di bawah (login GitHub dulu, repo privat), lalu pasang menimpa Echo v1.3.2 — data dan login tetap utuh, tidak perlu menghapus aplikasi dulu.
+        Unduh APK di bawah, lalu pasang menimpa versi sebelumnya. Data dan login tetap utuh, tidak perlu menghapus aplikasi terlebih dahulu.
         EOF
-          gh release create "echo-v1.3.3-prerelease" "$APK" \
-            --title "Echo v1.3.3 (prerelease)" \
-            --notes-file /tmp/catatan-rilis.md \
-            --prerelease
-        fi
+        gh release create "echo-v1.3.4" "$APK" \
+          --title "Echo v1.3.4" \
+          --notes-file /tmp/catatan-rilis.md \
+          --latest
