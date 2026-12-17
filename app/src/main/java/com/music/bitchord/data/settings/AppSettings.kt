@@ -125,11 +125,11 @@ enum class DownloadQuality(
     val keepsLossless: Boolean,
 ) {
     STANDARD(128, "Standar", "~128 kbps Opus · lebih hemat ruang", "~4 MB", false),
-    HIGH(Int.MAX_VALUE, "Tinggi", "Audio terbaik yang tersedia; kualitas sumber diutamakan", "~8 MB", false),
+    HIGH(Int.MAX_VALUE, "Tinggi", AppLanguage.tr("Audio terbaik yang tersedia; kualitas sumber diutamakan", "Best available audio; source quality first"), "~8 MB", false),
     LOSSLESS(
         Int.MAX_VALUE,
         "Lossless",
-        "Bit-exact kalau sumber punya, kalau tidak Opus terbaik",
+        AppLanguage.tr("Bit-exact kalau sumber punya, kalau tidak Opus terbaik", "Bit-exact when the source has it, otherwise best Opus"),
         "~35 MB",
         true,
     ),

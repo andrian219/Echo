@@ -454,11 +454,11 @@ class MainActivity : AppCompatActivity() {
         super.attachBaseContext(wrapWithChosenLocale(newBase))
     }
 
-    // Echo ships Indonesian only: the default resources are Indonesian and
-    // no English resources are bundled, so every system locale falls back
-    // to Indonesian. The tag is pinned so a language picked in an older
-    // build cannot steer formatting or content language either.
-    private fun chosenLanguageTag(base: Context): String = "id"
+    // Echo defaults to Indonesian (values/) with English (values-en/) as a
+    // choice in Settings. The tag comes from our own prefs, never the
+    // system locale, so a fresh install is Indonesian on any phone.
+    private fun chosenLanguageTag(base: Context): String =
+        com.music.bitchord.data.settings.AppLanguage.load(base)
 
     private fun wrapWithChosenLocale(base: Context): Context {
         val tag = chosenLanguageTag(base)

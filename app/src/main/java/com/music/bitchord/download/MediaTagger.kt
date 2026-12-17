@@ -1,5 +1,7 @@
 package com.music.bitchord.download
 
+import com.music.bitchord.data.settings.AppLanguage
+
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -140,7 +142,7 @@ object MediaTagger {
             val name = target.name
             synchronized(artworkFileLock) {
                 if (!target.exists()) {
-                    if (!folder.exists() && !folder.mkdirs()) error("Gagal membuat folder sampul")
+                    if (!folder.exists() && !folder.mkdirs()) error(AppLanguage.tr("Gagal membuat folder sampul", "Could not create cover folder"))
                     val temp = File(folder, ".$name-${System.nanoTime()}.part")
                     try {
                         temp.writeBytes(artwork.bytes)

@@ -1,5 +1,7 @@
 package com.music.bitchord.data.sources
 
+import com.music.bitchord.data.settings.AppLanguage
+
 import android.util.Log
 import com.music.bitchord.data.TrackLog
 import com.music.bitchord.data.model.Song
@@ -62,7 +64,7 @@ class ModuleSource(
             }
         } catch (e: Exception) {
             TrackLog.w(TAG, "module index fetch failed for ${config.displayName}: ${e.message}")
-            SourceHealth.Unreachable(e.message ?: "Indeks modul tidak terjangkau")
+            SourceHealth.Unreachable(e.message ?: AppLanguage.tr("Indeks modul tidak terjangkau", "Module index unreachable"))
         }
     }
 

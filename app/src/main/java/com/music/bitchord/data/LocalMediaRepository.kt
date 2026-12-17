@@ -1,5 +1,7 @@
 package com.music.bitchord.data
 
+import com.music.bitchord.data.settings.AppLanguage
+
 import android.Manifest
 import android.content.ContentUris
 import android.content.Context
@@ -317,7 +319,7 @@ object LocalMediaRepository {
             return Song(
                 videoId = videoIdByUri[contentUri] ?: contentUri,
                 title = songTitle,
-                artist = cursor.getString(artist).cleanTag() ?: "Artis tidak dikenal",
+                artist = cursor.getString(artist).cleanTag() ?: AppLanguage.tr("Artis tidak dikenal", "Unknown artist"),
                 thumbnailUrl = trackArtworkUrl(contentUri),
                 durationText = durationMs.takeIf { it > 0 }?.let { formatDuration(it) },
                 albumName = cursor.getString(album).cleanTag(),
@@ -521,7 +523,7 @@ object LocalMediaRepository {
         scanned: ScannedTags? = null,
     ): Song {
         var title = fileName.substringBeforeLast(".")
-        var artist = "Artis tidak dikenal"
+        var artist = AppLanguage.tr("Artis tidak dikenal", "Unknown artist")
         var albumName: String? = null
         var durationText: String? = null
         var trackNumber: Int? = null

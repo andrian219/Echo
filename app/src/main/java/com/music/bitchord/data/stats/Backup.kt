@@ -1,5 +1,7 @@
 package com.music.bitchord.data.stats
 
+import com.music.bitchord.data.settings.AppLanguage
+
 import android.content.Context
 import android.net.Uri
 import com.music.bitchord.BuildConfig
@@ -129,7 +131,7 @@ object Backup {
             .getOrElse { error("Berkas itu sepertinya bukan cadangan Echo") }
         require(file.app == APP_TAG) { "That backup is from another app" }
         require(file.version <= SCHEMA_VERSION) {
-            "Cadangan itu dibuat oleh Echo versi yang lebih baru"
+            AppLanguage.tr("Cadangan itu dibuat oleh Echo versi yang lebih baru", "That backup was made by a newer Echo version")
         }
 
         ListeningStats.importAll(file.listening)

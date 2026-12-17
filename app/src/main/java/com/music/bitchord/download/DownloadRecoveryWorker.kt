@@ -1,5 +1,7 @@
 package com.music.bitchord.download
 
+import com.music.bitchord.data.settings.AppLanguage
+
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
@@ -62,7 +64,7 @@ class DownloadRecoveryWorker(
         val notification = NotificationCompat.Builder(applicationContext, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification_logo)
             .setContentTitle("Melanjutkan unduhan")
-            .setContentText("Memeriksa antrean yang terputus")
+            .setContentText(AppLanguage.tr("Memeriksa antrean yang terputus", "Checking interrupted queue"))
             .setOngoing(true)
             .setSilent(true)
             .setOnlyAlertOnce(true)

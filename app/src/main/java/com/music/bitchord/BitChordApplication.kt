@@ -114,9 +114,9 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
         // every launch before MainActivity existed -- crash/restart on open.
         // The UI language is applied by MainActivity's own locale wrap; here
         // we only fall back to the stored/default tag for Innertube's hl.
-        // Echo is Indonesian-only, content language included; a tag stored
-        // by an older build's language picker must not steer it.
-        Innertube.appLanguage = { "id" }
+        // Content language follows the Settings language choice,
+        // Indonesian by default.
+        Innertube.appLanguage = { com.music.bitchord.data.settings.AppLanguage.load(this) }
         LyricsTranslation.cacheDir = cacheDir
         // PlaybackService shares this process, so seeding the cookie here means
         // stream resolution is authenticated from the first play onwards.

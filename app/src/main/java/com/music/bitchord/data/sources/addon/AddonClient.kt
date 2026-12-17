@@ -1,5 +1,7 @@
 package com.music.bitchord.data.sources.addon
 
+import com.music.bitchord.data.settings.AppLanguage
+
 import com.music.bitchord.data.Http
 import com.music.bitchord.data.TrackLog
 import com.music.bitchord.data.settings.AppSettings
@@ -110,7 +112,7 @@ class AddonClient(rawBaseUrl: String, private val pickedQuality: String? = null)
         }.recoverCatching { failure ->
             // A manifest 404 is not "no such track", it is "no addon here" —
             // the one place the miss/fault distinction below has to be undone.
-            if (failure is AddonNotFound) throw AddonException("Tidak ada manifest di URL itu")
+            if (failure is AddonNotFound) throw AddonException(AppLanguage.tr("Tidak ada manifest di URL itu", "No manifest at that URL"))
             throw failure
         }
     }

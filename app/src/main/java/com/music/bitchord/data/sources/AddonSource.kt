@@ -1,5 +1,7 @@
 package com.music.bitchord.data.sources
 
+import com.music.bitchord.data.settings.AppLanguage
+
 import com.music.bitchord.data.TrackLog
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.proxy.ProxyRouter
@@ -200,9 +202,9 @@ class AddonSource(
                 if (failure is AddonException) SourceRegistry.markAddonOutdated(config.id)
                 if (client.probeSearch().isSuccess) {
                     TrackLog.d(TAG, "${config.displayName}: no manifest, but search answers")
-                    return@fold SourceHealth.Ok("Tanpa manifest · pencarian tetap jalan")
+                    return@fold SourceHealth.Ok(AppLanguage.tr("Tanpa manifest · pencarian tetap jalan", "No manifest · search still works"))
                 }
-                val reason = failure.message ?: "Addon tidak terjangkau"
+                val reason = failure.message ?: AppLanguage.tr("Addon tidak terjangkau", "Addon unreachable")
                 if (failure is AddonException) {
                     SourceHealth.Rejected(reason)
                 } else {

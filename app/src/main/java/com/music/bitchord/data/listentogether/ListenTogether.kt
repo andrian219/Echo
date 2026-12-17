@@ -1,5 +1,7 @@
 package com.music.bitchord.data.listentogether
 
+import com.music.bitchord.data.settings.AppLanguage
+
 import android.content.Context
 import android.os.SystemClock
 import android.content.SharedPreferences
@@ -831,7 +833,7 @@ object ListenTogether {
             return@withLock Result.success(attempt.getOrThrow())
         }
 
-        val failure = attempt.exceptionOrNull() ?: return@withLock Result.failure(IllegalStateException("Gagal membuat, penyebab tidak diketahui"))
+        val failure = attempt.exceptionOrNull() ?: return@withLock Result.failure(IllegalStateException(AppLanguage.tr("Gagal membuat, penyebab tidak diketahui", "Could not create, unknown cause")))
 
         if (normalizeServerBase(primary) != defaultServer && isEligibleForFallback(failure)) {
             Log.w(TAG, "createParty failed on custom server, falling back to default: ${redact(failure.message)}")

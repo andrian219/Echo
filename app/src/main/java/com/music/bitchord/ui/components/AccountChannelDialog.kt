@@ -1,5 +1,7 @@
 package com.music.bitchord.ui.components
 
+import com.music.bitchord.data.settings.AppLanguage
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -166,7 +168,7 @@ fun AccountChannelDialog(
             // and picking there means the session is read from a page already
             // showing the chosen channel rather than assembled from ids.
             AlertAction(
-                label = "Pilih di YouTube Music",
+                label = AppLanguage.tr("Pilih di YouTube Music", "Choose in YouTube Music"),
                 emphasised = channels.isEmpty(),
                 onClick = onChooseInYouTube,
             )

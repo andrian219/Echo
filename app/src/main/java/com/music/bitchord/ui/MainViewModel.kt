@@ -1,5 +1,7 @@
 package com.music.bitchord.ui
 
+import com.music.bitchord.data.settings.AppLanguage
+
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -3380,7 +3382,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             Downloads.recordIdOf(browseId) != null ->
                 nonEmpty(downloadedPlaylist(browseId)) { text(R.string.downloaded_playlist_empty) }
             browseId == "local:downloads" ->
-                nonEmpty(Downloads.getDownloadedSongs(context)) { "Belum ada lagu yang diunduh" }
+                nonEmpty(Downloads.getDownloadedSongs(context)) { AppLanguage.tr("Belum ada lagu yang diunduh", "No downloaded songs yet") }
             browseId == CACHE_FOLDER_BROWSE_ID -> cachedSongsState()
             browseId == "local:all" -> if (!LocalMediaRepository.hasStoragePermission(context)) {
                 UiState.Error(text(R.string.storage_required_read))

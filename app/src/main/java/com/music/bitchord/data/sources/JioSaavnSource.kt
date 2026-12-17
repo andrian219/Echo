@@ -1,5 +1,7 @@
 package com.music.bitchord.data.sources
 
+import com.music.bitchord.data.settings.AppLanguage
+
 import com.music.bitchord.data.TrackLog
 import com.music.bitchord.data.jiosaavn.JioSaavnService
 import com.music.bitchord.data.jiosaavn.prioritizeExplicit
@@ -35,7 +37,7 @@ class JioSaavnSource(
                 "explicit=${it.explicitContent}" }.takeIf { results.isNotEmpty() }.orEmpty())
         return results.take(limit).map { raw ->
             val primaryArtists = raw.moreInfo.artistMap.primaryArtists.joinToString(", ") { it.name }
-            val artistName = primaryArtists.ifBlank { "Artis tidak dikenal" }
+            val artistName = primaryArtists.ifBlank { AppLanguage.tr("Artis tidak dikenal", "Unknown artist") }
             
             // Generate higher quality thumbnail link (e.g. 500x500)
             val thumbnail = raw.image

@@ -1,5 +1,7 @@
 package com.music.bitchord.data.webdav
 
+import com.music.bitchord.data.settings.AppLanguage
+
 import com.music.bitchord.data.Http
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -210,7 +212,7 @@ object WebDavClient {
                 WebDavConfig.basicAuthHeader(username, password)?.let { builder.header("Authorization", it) }
                 Http.client.newCall(builder.build()).execute().use { response ->
                     if (response.code !in 200..299 && response.code != 405) {
-                        throw WebDavException("Gagal membuat folder (${response.code})")
+                        throw WebDavException(AppLanguage.tr("Gagal membuat folder (${response.code})", "Could not create folder (${response.code})"))
                     }
                 }
             }
@@ -341,7 +343,7 @@ object WebDavClient {
      * file it into a folder nobody asked for.
      */
     fun uploadFileName(title: String, artist: String, extension: String): String {
-        val rawBase = if (artist.isNotBlank() && artist != "Artis tidak dikenal") "$artist - $title" else title
+        val rawBase = if (artist.isNotBlank() && artist != AppLanguage.tr("Artis tidak dikenal", "Unknown artist")) "$artist - $title" else title
         val clean = rawBase
             .map { c -> if (c == '/' || c == '\\' || c.isISOControl()) '_' else c }
             .joinToString("")

@@ -1,5 +1,7 @@
 package com.music.bitchord.data.webdav
 
+import com.music.bitchord.data.settings.AppLanguage
+
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
@@ -180,7 +182,7 @@ object WebDavUploads {
      */
     private suspend fun prepareUpload(context: Context, song: Song, ext: String): Sendable {
         val direct = { source: UploadSource -> Sendable(source) {} }
-        val original = openSource(context, song) ?: throw WebDavException("Berkas ini tidak bisa dibaca")
+        val original = openSource(context, song) ?: throw WebDavException(AppLanguage.tr("Berkas ini tidak bisa dibaca", "This file cannot be read"))
         if (!com.music.bitchord.download.MediaTagger.carriesTags(ext)) return direct(original)
         if (hasEmbeddedPicture(context, song)) return direct(original)
         if (com.music.bitchord.download.Downloads.verifiedSavedUri(song.videoId) == null) return direct(original)
@@ -200,9 +202,9 @@ object WebDavUploads {
                 artwork = artwork,
             )
             tmp
-        }.getOrNull() ?: return direct(openSource(context, song) ?: throw WebDavException("Berkas ini tidak bisa dibaca"))
+        }.getOrNull() ?: return direct(openSource(context, song) ?: throw WebDavException(AppLanguage.tr("Berkas ini tidak bisa dibaca", "This file cannot be read")))
         val stream = runCatching { staged.inputStream() }.getOrNull()
-            ?: run { staged.delete(); return direct(openSource(context, song) ?: throw WebDavException("Berkas ini tidak bisa dibaca")) }
+            ?: run { staged.delete(); return direct(openSource(context, song) ?: throw WebDavException(AppLanguage.tr("Berkas ini tidak bisa dibaca", "This file cannot be read"))) }
         return Sendable(
             UploadSource(stream, staged.length().takeIf { it > 0 } ?: -1),
         ) {

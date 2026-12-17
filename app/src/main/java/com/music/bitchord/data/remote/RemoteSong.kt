@@ -1,5 +1,7 @@
 package com.music.bitchord.data.remote
 
+import com.music.bitchord.data.settings.AppLanguage
+
 import com.music.bitchord.data.model.PlaybackSourceType
 import com.music.bitchord.data.model.Song
 
@@ -31,7 +33,7 @@ object RemoteSong {
         return Song(
             videoId = videoId,
             title = title ?: base,
-            artist = artist ?: "Artis tidak dikenal",
+            artist = artist ?: AppLanguage.tr("Artis tidak dikenal", "Unknown artist"),
             thumbnailUrl = null,
             durationText = null,
             albumName = albumName?.takeIf { it.isNotBlank() },

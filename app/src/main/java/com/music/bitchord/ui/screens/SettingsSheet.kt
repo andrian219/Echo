@@ -161,6 +161,7 @@ import com.music.bitchord.data.UpdateChecker
 import com.music.bitchord.ui.UpdateDialog
 import com.music.bitchord.data.NerdStats
 import com.music.bitchord.data.listentogether.ListenTogether
+import com.music.bitchord.data.settings.AppLanguage
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.settings.OutputPcmMode
 import com.music.bitchord.data.settings.BitPerfectMode
@@ -1807,6 +1808,22 @@ fun SettingsScreen(
         // No footer: it only restated the stop-on-close row's own subtitle,
         // which sits four rows above it and says the same thing in fewer words.
         if (shows(SettingsCategory.MISCELLANEOUS)) SearchableSettingsGroup(search, header = stringResource(R.string.miscellaneous)) {
+            val appLanguageTitle = stringResource(R.string.app_language)
+            row(appLanguageTitle, "language", "bahasa", "english", "indonesia") {
+                SettingsRow(
+                    icon = SfIcons.Language,
+                    title = appLanguageTitle,
+                    subtitle = if (AppLanguage.current == "en") "English" else "Indonesia",
+                    trailing = { Chevron() },
+                    onClick = {
+                        AppLanguage.save(
+                            context,
+                            if (AppLanguage.current == "en") "id" else "en",
+                        )
+                        (context as? android.app.Activity)?.recreate()
+                    },
+                )
+            }
             val checkForUpdatesTitle = stringResource(R.string.check_for_updates)
             row(checkForUpdatesTitle, "update", "pembaruan", "versi") {
                 SettingsRow(
