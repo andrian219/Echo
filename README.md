@@ -5,12 +5,12 @@
 <h1 align="center">Echo</h1>
 
 <p align="center">
-  Aplikasi pemutar musik Android Riel Labs
+  Aplikasi pemutar musik Android
 </p>
 
 ## Tentang Echo
 
-Echo adalah aplikasi pemutar musik Android yang dikembangkan oleh Riel Labs untuk pemakaian pribadi. Antarmuka aplikasi ini dirancang dengan gaya Spotify — latar hitam arang, aksen hijau, dan kartu membulat — sedangkan lagu dan kontennya bersumber dari YouTube Music. Seluruh antarmuka aplikasi menggunakan Bahasa Indonesia.
+Echo adalah aplikasi pemutar musik Android untuk pemakaian pribadi. Antarmuka aplikasi ini dirancang dengan gaya Spotify — latar hitam arang, aksen hijau, dan kartu membulat — sedangkan lagu dan kontennya bersumber dari YouTube Music. Seluruh antarmuka aplikasi menggunakan Bahasa Indonesia.
 
 Versi terakhir yang dirilis adalah **v1.3.3**. Repositori ini bersifat privat, dan berkas APK tersedia pada halaman Releases bagi pemilik akun.
 
@@ -54,7 +54,7 @@ Echo dikembangkan di atas fondasi **BitChord**, karya Kushagra Singh ([@kushagra
 
 https://github.com/kushagrasinghx/BitChord
 
-Nama dan logo Echo, antarmuka gaya Spotify, Bahasa Indonesia penuh, pemangkasan fitur berat, serta penyesuaian lainnya dikerjakan oleh Riel Labs. Riel Labs menyampaikan terima kasih kepada pengembang BitChord dan seluruh kontributornya.
+Nama dan logo Echo, antarmuka gaya Spotify, Bahasa Indonesia penuh, pemangkasan fitur berat, serta penyesuaian lainnya dikerjakan untuk Echo. Terima kasih disampaikan kepada pengembang BitChord dan seluruh kontributornya.
 
 ## Lisensi
 
