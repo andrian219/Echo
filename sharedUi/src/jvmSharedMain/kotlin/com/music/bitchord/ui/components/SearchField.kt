@@ -29,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
@@ -62,6 +63,8 @@ fun SearchField(
     /** What the empty field says it is for — the one part that changes per screen. */
     placeholder: String = stringResource(Res.string.search_hint),
     modifier: Modifier = Modifier,
+    /** Spotify's search box: solid white, black ink, on the search page only. */
+    filled: Boolean = false,
 ) {
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -77,6 +80,10 @@ fun SearchField(
             .then(
                 if (LocalSearchFieldOnSurface.current) {
                     Modifier.fillMaxHeight()
+                } else if (filled) {
+                    Modifier
+                        .height(52.dp)
+                        .background(Color.White, RoundedCornerShape(8.dp))
                 } else {
                     // Fixed height prevents the row from growing when text is entered
                     Modifier
@@ -97,7 +104,7 @@ fun SearchField(
         Icon(
             Icons.Rounded.Search,
             contentDescription = stringResource(Res.string.search),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = if (filled) Color.Black else MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier
                 .size(32.dp)
                 .clip(CircleShape)
@@ -110,7 +117,7 @@ fun SearchField(
                 Text(
                     text = placeholder,
                     style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (filled) Color(0xFF5A5A5A) else MaterialTheme.colorScheme.onSurfaceVariant,
                     // A narrow field (the phone's, beside the account photo)
                     // must cut the hint short, not wrap it out of the pill.
                     maxLines = 1,
@@ -122,9 +129,11 @@ fun SearchField(
                 onValueChange = onQueryChange,
                 singleLine = true,
                 textStyle = MaterialTheme.typography.bodyLarge.copy(
-                    color = MaterialTheme.colorScheme.onBackground,
+                    color = if (filled) Color.Black else MaterialTheme.colorScheme.onBackground,
                 ),
-                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                cursorBrush = SolidColor(
+                    if (filled) Color.Black else MaterialTheme.colorScheme.primary,
+                ),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { submit() }),
                 modifier = Modifier
@@ -151,7 +160,7 @@ fun SearchField(
                 Icon(
                     Icons.Rounded.Close,
                     contentDescription = stringResource(Res.string.clear_search),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    tint = if (filled) Color.Black else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(18.dp),
                 )
             }

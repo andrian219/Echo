@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -61,6 +62,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.focus.FocusRequester
@@ -68,6 +71,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import coil3.compose.AsyncImage
 import com.music.bitchord.data.model.BrowseItem
+import com.music.bitchord.data.model.MoodGenre
+import com.music.bitchord.data.model.MoodGenreSection
 import com.music.bitchord.data.model.BrowseType
 import com.music.bitchord.data.model.ROW_ART_PX
 import com.music.bitchord.data.model.SearchFilter
@@ -169,6 +174,16 @@ fun SearchScreen(
      * about the results, and the switcher would just push them down.
      */
     sourceSwitcher: (@Composable () -> Unit)? = null,
+    /**
+     * The browse grid under an empty field — Explore's mood and genre
+     * categories, drawn here since the tab bar no longer carries Explore.
+     * Null leaves the empty page as recents alone.
+     */
+    exploreState: UiState<List<MoodGenreSection>>? = null,
+    onCategoryClick: ((MoodGenre) -> Unit)? = null,
+    onExploreRetry: () -> Unit = {},
+    /** The Radio mixes page, reached from its card above the browse grid. */
+    onRadioClick: (() -> Unit)? = null,
 ) {
     val focusRequester = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
@@ -216,6 +231,19 @@ fun SearchScreen(
         // the search field sits cleanly below the bar instead of overlapping it.
         Column(modifier = Modifier.padding(top = topPadding)) {
             if (showField) {
+                // Spotify's search head: the big "Cari" over the white box.
+                Text(
+                    text = stringResource(Res.string.search),
+                    style = MaterialTheme.typography.displayLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier.padding(
+                        start = PAGE_GUTTER,
+                        end = PAGE_GUTTER,
+                        top = 8.dp,
+                        bottom = 14.dp,
+                    ),
+                )
                 SearchField(
                     query = query,
                     onQueryChange = onQueryChange,
@@ -228,7 +256,8 @@ fun SearchScreen(
                     } else {
                         stringResource(Res.string.search_hint)
                     },
-                    modifier = Modifier.padding(start = PAGE_GUTTER, end = PAGE_GUTTER, bottom = 4.dp),
+                    modifier = Modifier.padding(start = PAGE_GUTTER, end = PAGE_GUTTER, bottom = 10.dp),
+                    filled = true,
                 )
             }
             if (sourceSwitcher != null) {
@@ -259,9 +288,11 @@ fun SearchScreen(
             }
         }
 
+        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+        val browseColumns = moodColumns(maxWidth)
         LazyColumn(
             state = listState,
-            modifier = Modifier.weight(1f).fillMaxWidth(),
+            modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding()),
         ) {
             when {
@@ -306,19 +337,30 @@ fun SearchScreen(
                         )
                     }
                 }
-                results == null -> if (history.isEmpty()) {
-                    item { MessageState(stringResource(Res.string.search_empty)) }
-                } else {
-                    recentSearches(
-                        history = history,
-                        currentSong = currentSong,
-                        isPlaying = isPlaying,
-                        onClick = onHistoryClick,
-                        onSongLongPress = onSongLongPress,
-                        onRemove = onHistoryRemove,
-                        onClear = onHistoryClear,
-                        onSongSwipe = onSongSwipe,
-                    )
+                results == null -> {
+                    if (history.isNotEmpty()) {
+                        recentSearches(
+                            history = history,
+                            currentSong = currentSong,
+                            isPlaying = isPlaying,
+                            onClick = onHistoryClick,
+                            onSongLongPress = onSongLongPress,
+                            onRemove = onHistoryRemove,
+                            onClear = onHistoryClear,
+                            onSongSwipe = onSongSwipe,
+                        )
+                    }
+                    if (exploreState != null && onCategoryClick != null) {
+                        browseGrid(
+                            columns = browseColumns,
+                            state = exploreState,
+                            onCategoryClick = onCategoryClick,
+                            onRetry = onExploreRetry,
+                            onRadioClick = onRadioClick,
+                        )
+                    } else if (history.isEmpty()) {
+                        item { MessageState(stringResource(Res.string.search_empty)) }
+                    }
                 }
                 results is UiState.Loading -> songListSkeleton(circular = filter == SearchFilter.ARTISTS)
                 results is UiState.Error -> item { MessageState(results.message) }
@@ -409,6 +451,94 @@ fun SearchScreen(
                         )
                     }
                 }
+            }
+        }
+        }
+    }
+}
+
+/**
+ * "Jelajahi semua": Explore's category grid, under the empty search field,
+ * with the Radio mixes as a wide card of its own above it. Every card opens
+ * the real category page behind it.
+ */
+private fun LazyListScope.browseGrid(
+    columns: Int,
+    state: UiState<List<MoodGenreSection>>,
+    onCategoryClick: (MoodGenre) -> Unit,
+    onRetry: () -> Unit,
+    onRadioClick: (() -> Unit)?,
+) {
+    item(key = "browse:heading") {
+        Text(
+            text = stringResource(Res.string.browse_all),
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier.padding(
+                start = PAGE_GUTTER,
+                end = PAGE_GUTTER,
+                top = 18.dp,
+                bottom = 12.dp,
+            ),
+        )
+    }
+    if (onRadioClick != null) {
+        item(key = "browse:radio") {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .padding(horizontal = PAGE_GUTTER)
+                    .padding(bottom = 12.dp)
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(
+                        Brush.horizontalGradient(
+                            listOf(Color(0xFF1DB954), Color(0xFF0E7A38)),
+                        ),
+                    )
+                    .clickable(onClick = onRadioClick)
+                    .padding(horizontal = 16.dp, vertical = 18.dp),
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(Res.string.radio),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White,
+                    )
+                    Text(
+                        text = stringResource(Res.string.radio_subtitle),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Color.White.copy(alpha = 0.85f),
+                    )
+                }
+                Icon(
+                    imageVector = Icons.Rounded.PlayArrow,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(30.dp),
+                )
+            }
+        }
+    }
+    when (state) {
+        UiState.Loading -> item(key = "browse:skeleton") {
+            ExploreSkeletonRows(columns)
+        }
+        is UiState.Error -> item(key = "browse:error") {
+            MessageState(state.message, actionLabel = stringResource(Res.string.retry), onAction = onRetry)
+        }
+        is UiState.Success -> {
+            // The same one-grid reading Explore itself uses: the server's
+            // grouping only decides the order.
+            val categories = state.data.flatMap(MoodGenreSection::items)
+                .distinctBy { it.browseId to it.params }
+            items(
+                categories.chunked(columns),
+                key = { row -> "browse:" + row.first().let { "${it.browseId}|${it.params}" } },
+            ) { row ->
+                MoodGenreRow(row = row, columns = columns, onCategoryClick = onCategoryClick)
             }
         }
     }

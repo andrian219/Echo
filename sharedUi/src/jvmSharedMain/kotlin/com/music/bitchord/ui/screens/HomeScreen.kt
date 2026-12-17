@@ -51,6 +51,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import kotlin.random.Random
@@ -348,33 +349,50 @@ private fun HomeChipRow(
     onSelect: (HomeChip?) -> Unit,
 ) {
     val haptics = LocalHapticFeedback.current
+    // Spotify's row: "Semua", then "Musik", then a short run of mood chips.
+    // Musik is the same whole feed Semua shows — this app's feed is music
+    // already — so it only carries its own selected state; the rest of the
+    // mood chips live on the search page's browse grid.
+    var musicPicked by rememberSaveable { mutableStateOf(false) }
+    fun tick() {
+        if (HapticsSettings.enabled) {
+            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        }
+    }
     LazyRow(
         modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp),
         contentPadding = PaddingValues(horizontal = PAGE_GUTTER),
         horizontalArrangement = Arrangement.spacedBy(CHIP_SPACING),
     ) {
-        // Spotify's filter row starts with "Semua": the whole feed, green
-        // while no category chip is picked. The mood chips follow it.
         item(key = "home-chip-all") {
             HomeChipItem(
                 title = "Semua",
-                selected = selected == null,
+                selected = selected == null && !musicPicked,
                 onClick = {
-                    if (HapticsSettings.enabled) {
-                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    }
+                    tick()
+                    musicPicked = false
                     onSelect(null)
                 },
             )
         }
-        items(chips) { chip ->
+        item(key = "home-chip-music") {
+            HomeChipItem(
+                title = "Musik",
+                selected = selected == null && musicPicked,
+                onClick = {
+                    tick()
+                    musicPicked = true
+                    onSelect(null)
+                },
+            )
+        }
+        items(chips.take(HOME_MOOD_CHIP_LIMIT)) { chip ->
             HomeChipItem(
                 title = chip.title,
                 selected = chip == selected,
                 onClick = {
-                    if (HapticsSettings.enabled) {
-                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    }
+                    tick()
+                    musicPicked = false
                     onSelect(if (chip == selected) null else chip)
                 },
             )
@@ -403,6 +421,9 @@ private fun HomeChipItem(title: String, selected: Boolean, onClick: () -> Unit) 
         )
     }
 }
+
+/** Mood chips kept on Home; the full set is the search page's browse grid. */
+private const val HOME_MOOD_CHIP_LIMIT = 5
 
 private val ChipShape = RoundedCornerShape(50)
 private val CHIP_SPACING = 8.dp

@@ -59,7 +59,6 @@ import com.music.bitchord.ui.haptics.rememberHaptics
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
 import dev.chrisbanes.haze.materials.HazeMaterials
-import kotlin.math.abs
 import kotlin.math.roundToInt
 
 data class BottomTab(
@@ -130,7 +129,7 @@ internal val TAB_ICON_SIZE = 28.dp
 /** A tab's label: Apple's 10pt, letter-spaced as SF Pro Text sets it. */
 @Composable
 internal fun tabLabelStyle(): TextStyle =
-    MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, letterSpacing = 0.5.sp)
+    MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, letterSpacing = 0.3.sp)
 
 /**
  * The spring the selection indicator and the tab glyphs both travel on.
@@ -184,7 +183,6 @@ fun FloatingBottomBar(
     /** Called when the user taps the currently active tab (scroll-to-top). */
     onActiveTabTap: () -> Unit = {},
 ) {
-    val pillShape = RoundedCornerShape(percent = 50)
     val container = MaterialTheme.colorScheme.surface
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
     val useGlass = LocalLiquidGlassEnabled.current && isGlassSupported()
@@ -206,9 +204,6 @@ fun FloatingBottomBar(
     // With weight(1f) + spacedBy(gap):
     //   tabWidth = (rowWidth - gap*(n-1)) / n
     //   tab i left edge = i * (tabWidth + gap) = i * (rowWidth + gap) / n
-    val tabWidthPx = if (rowSize.width > 0 && n > 0) {
-        (rowSize.width - gapPx * (n - 1)) / n
-    } else 0f
     val tabStepPx = if (rowSize.width > 0 && n > 0) {
         (rowSize.width + gapPx) / n
     } else 0f
@@ -219,27 +214,6 @@ fun FloatingBottomBar(
     val currentTabStepPx by rememberUpdatedState(tabStepPx)
     val currentLastIndex by rememberUpdatedState(tabs.lastIndex)
     val currentOnTabSelected by rememberUpdatedState(onTabSelected)
-
-    val pillTargetPx = if (tabStepPx > 0f) {
-        selectedIndex * tabStepPx + dragOffset
-    } else 0f
-
-    val animatedPillOffset by animateFloatAsState(
-        targetValue = pillTargetPx,
-        animationSpec = glassSpec,
-        label = "pillOffset",
-    )
-
-    // How much of a tab's stride is still ahead of the indicator: 0 at rest,
-    // toward 1 in the middle of a move or under a drag that has run away from
-    // it. The stretch below is a function of this and nothing else, which is
-    // what keeps it honest — the shape can only be deformed while it is
-    // actually behind where it is going.
-    val lag = if (tabStepPx > 0f) {
-        (abs(pillTargetPx - animatedPillOffset) / tabStepPx).coerceIn(0f, 1f)
-    } else {
-        0f
-    }
 
     var lastHapticTab by remember { mutableIntStateOf(selectedIndex) }
 
@@ -265,26 +239,8 @@ fun FloatingBottomBar(
             .fillMaxWidth()
             .padding(horizontal = PILL_INSET, vertical = PILL_INSET),
     ) {
-        if (tabWidthPx > 0f) {
-            Box(
-                modifier = Modifier
-                    .width(with(density) { tabWidthPx.toDp() })
-                    .height(with(density) { rowSize.height.toDp() })
-                    .graphicsLayer {
-                        translationX = animatedPillOffset
-                        // Around its own centre, so the indicator draws out
-                        // both ways rather than growing a tail off one edge —
-                        // a leading edge that ran ahead of the glyph it is
-                        // meant to be behind would read as two things moving,
-                        // not one thing stretching.
-                        scaleX = 1f + lag * STRETCH
-                        scaleY = 1f - lag * STRETCH * SQUASH
-                    }
-                    .clip(pillShape)
-                    .background(Color.White.copy(alpha = 0.08f)),
-            )
-        }
-
+        // No selection pill behind the active tab: Spotify's bar marks the
+        // active tab with green icon and label alone.
         Row(
             modifier = Modifier
                 .fillMaxWidth()

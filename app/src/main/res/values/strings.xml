@@ -245,6 +245,7 @@
     <string name="thai">Thai</string>
     <string name="korean">Korea</string>
     <string name="show_all">Lihat semua</string>
+    <string name="show_less">Lihat lebih sedikit</string>
     <string name="grid_view">Kisi</string>
     <string name="list_view">Daftar</string>
     <string name="switch_to_grid_view">Beralih ke tampilan grid</string>
@@ -763,6 +764,9 @@
     <string name="status_online">Online</string>
     <string name="status_online_detail">Titik hijau</string>
     <string name="subscribers">%1$s pelanggan</string>
+    <string name="follow">Ikuti</string>
+    <string name="following">Mengikuti</string>
+    <string name="popular">Populer</string>
     <string name="tap_to_connect">Ketuk untuk menghubungkan</string>
     <string name="tap_to_sign_in">Ketuk untuk masuk</string>
     <string name="tap_to_sign_in_discord">Ketuk untuk masuk dengan Discord</string>

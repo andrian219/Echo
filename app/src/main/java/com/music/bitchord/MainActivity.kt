@@ -117,13 +117,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
@@ -309,15 +307,9 @@ import com.music.bitchord.ui.components.QueueActionNotice
 import com.music.bitchord.ui.components.QueueActionNoticeHost
 import com.music.bitchord.ui.components.TopBarAccountButton
 import com.music.bitchord.ui.screens.SegmentedControl
-import com.music.bitchord.ui.components.SearchField
-import com.music.bitchord.sharedui.resources.Res as SharedRes
-import com.music.bitchord.sharedui.resources.search_hint
-import com.music.bitchord.sharedui.resources.search_addons_hint
-import com.music.bitchord.sharedui.resources.search_library_hint
 import com.music.bitchord.ui.components.TopBarDownloadButton
 import com.music.bitchord.ui.components.optimizedHazeEffect
 import com.music.bitchord.ui.components.topBarContentPadding
-import com.music.bitchord.ui.components.topBarHeight
 import com.music.bitchord.ui.components.TranslationLanguageDialog
 import com.music.bitchord.ui.components.HomeLayoutDialog
 import com.music.bitchord.ui.components.LyricsSourcesDialog
@@ -681,7 +673,9 @@ private fun BitChordApp(
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     // Explore loads the first time it's shown, not at launch beside Home.
     LaunchedEffect(selectedTab) {
-        if (selectedTab == TAB_EXPLORE) viewModel.onExploreShown()
+        if (selectedTab == TAB_EXPLORE || selectedTab == TAB_SEARCH) {
+            viewModel.onExploreShown()
+        }
     }
     /**
      * Whether the player's sheet is up. The player is always a full-screen
@@ -930,7 +924,6 @@ private fun BitChordApp(
     // Set each time the search tab is tapped, which SearchScreen uses as a
     // signal to focus the input field.
     var searchFocusRequested by remember { mutableStateOf(false) }
-    val searchFieldFocus = remember { FocusRequester() }
     // Invalidates an in-flight radio lookup when a later play request wins.
     var playRequestGeneration by remember { mutableIntStateOf(0) }
     // Starting radio from the item already playing must not replace that media
@@ -1472,14 +1465,23 @@ private fun BitChordApp(
     val queueLabel = stringResource(R.string.queue)
     val sharedLinkLabel = stringResource(R.string.shared_link)
     val openedFileLabel = stringResource(R.string.opened_file)
-    val tabs = remember(homeLabel, exploreLabel, radioLabel, libraryLabel, searchLabel) {
+    // Spotify's three: Beranda, Cari, Koleksi. Explore and Radio keep their
+    // tab indices — their pages are reached from the search page's browse
+    // grid and Radio card — they just no longer stand in the bar.
+    val tabs = remember(homeLabel, searchLabel, libraryLabel) {
         listOf(
             BottomTab(homeLabel, BitChordIcons.Home),
-            BottomTab(exploreLabel, BitChordIcons.TabExplore),
-            BottomTab(radioLabel, BitChordIcons.TabRadio),
-            BottomTab(libraryLabel, BitChordIcons.TabLibrary),
             BottomTab(searchLabel, BitChordIcons.TabSearch),
+            BottomTab(libraryLabel, BitChordIcons.TabLibrary),
         )
+    }
+    // Bar position for each tab index; -1 where the page has no bar button
+    // (Explore, Radio), so nothing in the bar reads as picked there.
+    val tabBarIndex = when (selectedTab) {
+        TAB_HOME -> 0
+        TAB_SEARCH -> 1
+        TAB_LIBRARY -> 2
+        else -> -1
     }
 
     val scope = rememberCoroutineScope()
@@ -3038,7 +3040,15 @@ private fun BitChordApp(
     val canGoBack = navigator.entries.isNotEmpty() || detailStack.isNotEmpty() ||
         selectedMoodGenre != null || selectedTab != TAB_HOME
     val goBack: () -> Unit = {
-        if (!navigator.pop() && !viewModel.closeMoodGenre()) selectedTab = TAB_HOME
+        if (!navigator.pop() && !viewModel.closeMoodGenre()) {
+            // Explore and Radio live inside Search now, so back from either
+            // lands there; every other tab goes Home.
+            selectedTab = if (selectedTab == TAB_EXPLORE || selectedTab == TAB_RADIO) {
+                TAB_SEARCH
+            } else {
+                TAB_HOME
+            }
+        }
     }
 
     Box(
@@ -3616,6 +3626,8 @@ private fun BitChordApp(
                                 },
                                 songSort = songSort,
                                 folder = folder,
+                                likeStatusOf = likeStatusOf,
+                                onToggleLike = { song -> toggleLikeOf(withAlbum(song)) },
                                 contentPadding = listPadding,
                                 reorder = if (reordering != null) {
                                     { palette ->
@@ -3887,12 +3899,17 @@ private fun BitChordApp(
                                 onHistoryClear = viewModel::clearSearchHistory,
                                 onTypeaheadLongPress = openSongMenu,
                                 contentPadding = listPadding,
-                                // Snug under the bar rather than a page's breathing
-                                // gap below it: the field is in the bar (see the bar's
-                                // accessory), so what comes next is the field's own
-                                // suggestions and filters, and a gap reads as a break.
-                                topPadding = topBarHeight() + 4.dp,
-                                showField = false,
+                                // The page carries its own head — "Cari" over the
+                                // white box — clear of the floating bar.
+                                topPadding = listPadding.calculateTopPadding(),
+                                showField = true,
+                                exploreState = exploreState,
+                                onCategoryClick = { category ->
+                                    selectedTab = TAB_EXPLORE
+                                    viewModel.openMoodGenre(category)
+                                },
+                                onExploreRetry = viewModel::loadExplore,
+                                onRadioClick = { selectedTab = TAB_RADIO },
                                 // The settings page's own two-state selector, so the
                                 // app has one look for "pick one of these".
                                 sourceSwitcher = {
@@ -4002,6 +4019,7 @@ private fun BitChordApp(
                                 contentPadding = listPadding,
                                 links = libraryLinks(),
                                 deviceItems = libraryDeviceItems(downloadedReleases) + localPlaylistItems,
+                                onSearchClick = { selectedTab = TAB_SEARCH },
                             )
                         }
                     }
@@ -4113,8 +4131,12 @@ private fun BitChordApp(
                             detail != null && detailActiveShelf != null -> detailActiveShelf?.title.orEmpty()
                             detail != null -> detail.title
                             selectedMoodGenre != null -> selectedMoodGenre?.title.orEmpty()
-                            else -> tabs[selectedTab].let {
-                                if (it.label == "Play") stringResource(R.string.listen_now) else it.label
+                            else -> when (selectedTab) {
+                                TAB_EXPLORE -> exploreLabel
+                                TAB_RADIO -> radioLabel
+                                TAB_LIBRARY -> libraryLabel
+                                TAB_SEARCH -> searchLabel
+                                else -> homeLabel
                             }
                         }
                     },
@@ -4135,7 +4157,7 @@ private fun BitChordApp(
                             detail != null && detailActiveShelf != null -> true
                             detail != null -> detailScrolled
                             selectedMoodGenre != null -> true
-                            else -> scrolled || selectedTab == TAB_SEARCH
+                            else -> scrolled && selectedTab != TAB_SEARCH
                         }
                     },
                     refreshing = currentFeed != null && currentFeed in refreshing,
@@ -4144,42 +4166,11 @@ private fun BitChordApp(
                     // offered on anything pushed over a tab.
                     onBack = when {
                         route != null || detail != null || selectedMoodGenre != null -> goBack
+                        // Explore and Radio are pages inside Search now.
+                        selectedTab == TAB_EXPLORE || selectedTab == TAB_RADIO -> goBack
                         else -> null
                     },
                     modifier = Modifier.align(Alignment.TopCenter),
-                    // Only on the Search tab itself, not on anything pushed over it.
-                    accessory = if (
-                        selectedTab == TAB_SEARCH && route == null && detail == null && selectedMoodGenre == null
-                    ) {
-                        {
-                            // The search field lives up here in the bar, beside the
-                            // account photo, so it answers the nav bar's Search tap
-                            // itself: focus and keyboard, the way the page used to.
-                            val keyboard = LocalSoftwareKeyboardController.current
-                            LaunchedEffect(searchFocusRequested) {
-                                if (searchFocusRequested) {
-                                    searchFieldFocus.requestFocus()
-                                    keyboard?.show()
-                                    searchFocusRequested = false
-                                }
-                            }
-                            SearchField(
-                                query = query,
-                                onQueryChange = viewModel::onQueryChange,
-                                onSubmit = viewModel::submitSearch,
-                                focusRequester = searchFieldFocus,
-                                placeholder = org.jetbrains.compose.resources.stringResource(
-                                    if (searchSource == SearchSource.LIBRARY) {
-                                        SharedRes.string.search_library_hint
-                                    } else if (searchSource == SearchSource.ADDONS) {
-                                        SharedRes.string.search_addons_hint
-                                    } else {
-                                        SharedRes.string.search_hint
-                                    },
-                                ),
-                            )
-                        }
-                    } else null,
                     actions = {
                         // This is intentionally scoped to Listen together: the
                         // round-trip time is meaningful while coordinating a
@@ -4439,14 +4430,23 @@ private fun BitChordApp(
                 // One tab handler, whichever bar is drawing it.
                 // A tab is a fresh start: everything pushed over the old one —
                 // routes and release pages alike — goes with it.
-                val onTabSelected: (Int) -> Unit = { index ->
+                // The bar reports its own position; the pages keep their
+                // tab indices (Explore and Radio included).
+                val onTabSelected: (Int) -> Unit = { position ->
+                    val index = when (position) {
+                        1 -> TAB_SEARCH
+                        2 -> TAB_LIBRARY
+                        else -> TAB_HOME
+                    }
+                    val alreadyThere = index == selectedTab && navigator.entries.isEmpty()
                     navigator.clear()
                     viewModel.closeMoodGenre()
                     selectedTab = index
 
-                    // Every search tab tap resets the field, focuses it, and opens
-                    // the keyboard through SearchScreen's focus request.
-                    if (index == TAB_SEARCH) {
+                    // Landing on Cari shows the browse grid, keyboard down,
+                    // as Spotify does; tapping Cari while already there
+                    // resets the field and opens the keyboard.
+                    if (index == TAB_SEARCH && alreadyThere) {
                         viewModel.onQueryChange("")
                         searchFocusRequested = true
                     }
@@ -4482,7 +4482,7 @@ private fun BitChordApp(
                     // and the pair folds together on scroll. See [GlassNavBar].
                     GlassNavBar(
                         tabs = tabs,
-                        selectedIndex = selectedTab,
+                        selectedIndex = tabBarIndex,
                         onTabSelected = onTabSelected,
                         scrollConnection = navBarScroll,
                         song = player.song,
@@ -4545,12 +4545,14 @@ private fun BitChordApp(
                             pull = playerSheetMotion.takeIf { !reducePlayerMotion },
                             modifier = Modifier.fillMaxWidth(),
                             autoMixArtwork = miniArtwork,
+                            isLiked = likeStatusOf(song) == LikeStatus.LIKE,
+                            onToggleLike = { toggleLikeOf(song) },
                         )
                         Spacer(Modifier.height(4.dp))
                     }
                     FloatingBottomBar(
                         tabs = tabs,
-                        selectedIndex = selectedTab,
+                        selectedIndex = tabBarIndex,
                         hazeState = hazeState,
                         onTabSelected = onTabSelected,
                         onActiveTabTap = onActiveTabTap,

@@ -14,7 +14,6 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
-import com.music.bitchord.ui.components.liquidGlassRim
 import com.music.bitchord.ui.components.continuous
 import com.music.bitchord.ui.components.FadingText
 import com.music.bitchord.ui.components.longPressMenuClickable
@@ -54,6 +53,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Check
 import com.music.bitchord.data.model.LibraryState
+import com.music.bitchord.data.model.LikeStatus
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.GraphicEq
@@ -61,8 +61,6 @@ import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Folder
-import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -97,6 +95,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -177,7 +176,6 @@ import com.music.bitchord.ui.components.lightweightLiquidGlass
 import com.music.bitchord.ui.components.thumbnailBorder
 import com.music.bitchord.ui.components.detailSkeleton
 import com.music.bitchord.ui.components.topBarContentPadding
-import com.music.bitchord.ui.components.trackColumnWidth
 import com.music.bitchord.ui.haptics.Haptic
 import com.music.bitchord.ui.haptics.rememberHaptics
 import com.music.bitchord.ui.icons.BitChordIcons
@@ -190,14 +188,14 @@ import kotlin.math.roundToInt
 import java.util.Locale
 
 private const val MAX_ARTIST_SONGS = 20
-private const val SONGS_PER_COLUMN = 4
+private const val POPULAR_FIRST_ROWS = 5
 private const val ARTIST_ROW_MAX_ITEMS = 5
 
 /** The artist photo, very slightly taller than it is wide. */
 private const val ARTIST_PHOTO_RATIO = 0.95f
 
 /** The framed sleeve on a release page, as a fraction of the page width. */
-private const val SLEEVE_FRACTION = 0.76f
+private const val SLEEVE_FRACTION = 0.64f
 
 /** ...and of its height, so a landscape window still shows the title under it. */
 private const val SLEEVE_MAX_HEIGHT = 0.5f
@@ -220,11 +218,8 @@ private const val FULL_BLEED_FADE_FRACTION = 0.42f
 private val FULL_BLEED_TITLE_OVERLAP = 44.dp
 
 /** Shuffle and Add to Library either side of the release page's Play pill. */
-private val RELEASE_SIDE_BUTTON = 50.dp
-private val RELEASE_ACTION_GAP = 14.dp
 
 /** Past this the Play pill stops growing, so a tablet doesn't get a bar. */
-private val RELEASE_ACTIONS_MAX_WIDTH = 420.dp
 private val PILL_SHAPE = RoundedCornerShape(12.dp)
 
 /**
@@ -257,12 +252,9 @@ private val HEADER_DROP = 44.dp
 private val ARTIST_HEADER_LIFT = 64.dp
 
 /** The artist action row: a large Play flanked by two smaller glass circles. */
-private val ARTIST_PLAY_BUTTON = 70.dp
 
 /** A larger share of a smaller circle than the release headers' 0.44. */
 private const val ARTIST_PLAY_ICON_SCALE = 0.56f
-private val ARTIST_SIDE_BUTTON = 52.dp
-private val ARTIST_ACTION_GAP = 24.dp
 
 /** The title logo's widest share of the page, and tallest share of the photo. */
 private const val ARTIST_LOGO_WIDTH = 0.82f
@@ -371,6 +363,9 @@ fun DetailScreen(
      * [ArtworkPalette] so it reads as this page rather than a sheet over it.
      */
     reorder: (@Composable (ArtworkPalette) -> Unit)? = null,
+    /** A track row's heart state, and its toggle; null hides the hearts. */
+    likeStatusOf: (Song) -> LikeStatus = { LikeStatus.INDIFFERENT },
+    onToggleLike: ((Song) -> Unit)? = null,
 ) {
     val rawSongs = (page.songs as? UiState.Success)?.data.orEmpty()
     // A folder keeps its own sort — the one its top bar menu sets — rather
@@ -450,6 +445,8 @@ fun DetailScreen(
     // on an album that was closed and reopened would be a page that appears to
     // have lost most of its tracks.
     var query by rememberSaveable(page.browseId) { mutableStateOf("") }
+    // Spotify's Popular list: five rows, the rest behind "Lihat semua".
+    var popularExpanded by rememberSaveable(page.browseId) { mutableStateOf(false) }
     // Whether the field still owes the keyboard an appearance. Held here rather
     // than in the field, which is a row in a lazy list: scrolled out of sight it
     // is disposed, and a field that asks for focus every time it is composed
@@ -552,7 +549,7 @@ fun DetailScreen(
             // release's sleeve sits framed on one flat colour with nothing to
             // dissolve, so it takes the same [ArtworkPalette.background] the
             // bars at either end of the screen are already fading into.
-            val pageColor = if (isArtist) palette.wash else palette.background
+            val pageColor = if (isArtist) lerp(palette.wash, Color.Black, 0.5f) else palette.background
             BoxWithConstraints(Modifier.fillMaxSize().background(pageColor)) {
                 // Measured rather than read off the window. The player runs
                 // full-screen at every window size, so this page's own width in
@@ -577,6 +574,7 @@ fun DetailScreen(
                     PageBackground(
                         page = page,
                         palette = palette,
+                        fadeColor = pageColor,
                         canvas = visibleCanvas,
                         artHeight = artHeight,
                         listState = listState,
@@ -639,24 +637,9 @@ fun DetailScreen(
                         subscription = page.subscription?.takeIf { onToggleSubscription != null },
                         onToggleSubscription = onToggleSubscription,
                         bottomSpace = 22.dp,
-                        playColor = appleArt?.keyColor?.let { Color(it) },
-                    )
-                }
-            }
-
-            // The first release on the shelves below, pulled out as a card of its own.
-            val topRelease = if (isArtist) page.sections.topRelease() else null
-            if (topRelease != null) {
-                item(key = "top-release") {
-                    TopReleaseCard(
-                        item = topRelease,
+                        monthlyListenerCount = page.monthlyListenerCount,
+                        subscriberCountText = page.subscriberCountText,
                         palette = palette,
-                        onClick = { onSectionItemClick(topRelease) },
-                        onLongPress = onSectionItemLongPress?.let { { it(topRelease) } },
-                        saved = topRelease.browseId?.let { releaseLibrary[it]?.saved },
-                        onToggleSaved = onToggleReleaseLibrary?.let { toggle ->
-                            topRelease.browseId?.let { id -> { toggle(id) } }
-                        },
                     )
                 }
             }
@@ -733,48 +716,88 @@ fun DetailScreen(
                         onSongSwipe = onSongSwipe,
                     )
                 } else if (isArtist) {
-                    // An artist's full song list would bury the album shelves, so
-                    // it pages sideways four at a time and stops at twenty.
-                    item {
-                        val top = state.data.take(MAX_ARTIST_SONGS)
-                        val isCurrentRow = playingRowMatcher(top, currentSong)
+                    // Populer: the top songs as one numbered list, five at a
+                    // time — an artist's full list would bury the shelves.
+                    val top = state.data.take(MAX_ARTIST_SONGS)
+                    val shown = if (popularExpanded) top else top.take(POPULAR_FIRST_ROWS)
+                    val isCurrentRow = playingRowMatcher(top, currentSong)
+                    item(key = "popular-heading") {
                         SectionHeading(
-                            title = stringResource(R.string.top_songs),
+                            title = stringResource(R.string.popular),
                             palette = palette,
                             horizontalPadding = ARTIST_CONTENT_GUTTER,
                         )
-                        BoxWithConstraints {
-                            val columnWidth = trackColumnWidth(maxWidth)
-                            val topSongsState = rememberLazyListState()
-                            LazyRow(
-                                state = topSongsState,
-                                contentPadding = PaddingValues(horizontal = ARTIST_CONTENT_GUTTER),
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                flingBehavior = rememberSnapFlingBehavior(lazyListState = topSongsState),
-                            ) {
-                                items(top.chunked(SONGS_PER_COLUMN)) { column ->
-                                    Column(Modifier.width(columnWidth)) {
-                                        column.forEach { song ->
-                                            CompactSongRow(
-                                                song = song,
-                                                palette = palette,
-                                                onClick = { onSongClick(top, top.indexOf(song)) },
-                                                onLongPress = { onSongLongPress(song) },
-                                                downloadedTint = downloadedTint,
-                                                isCurrent = isCurrentRow(song),
-                                                isPlaying = isCurrentRow(song) && isPlaying,
-                                            )
-                                        }
-                                    }
-                                }
+                    }
+                    itemsIndexed(
+                        shown,
+                        key = { _, song -> "popular-${song.videoId}" },
+                    ) { index, song ->
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(start = PAGE_GUTTER, end = 4.dp),
+                        ) {
+                            Text(
+                                text = "${index + 1}",
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = palette.onBackgroundVariant,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.width(28.dp),
+                            )
+                            Box(Modifier.weight(1f)) {
+                                CompactSongRow(
+                                    song = song,
+                                    palette = palette,
+                                    onClick = { onSongClick(top, top.indexOf(song)) },
+                                    onLongPress = { onSongLongPress(song) },
+                                    downloadedTint = downloadedTint,
+                                    isCurrent = isCurrentRow(song),
+                                    isPlaying = isCurrentRow(song) && isPlaying,
+                                )
                             }
                         }
                     }
+                    if (top.size > POPULAR_FIRST_ROWS) {
+                        item(key = "popular-more") {
+                            Text(
+                                text = stringResource(
+                                    if (popularExpanded) R.string.show_less else R.string.show_all,
+                                ),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = palette.onBackgroundVariant,
+                                modifier = Modifier
+                                    .clickable { popularExpanded = !popularExpanded }
+                                    .padding(
+                                        start = PAGE_GUTTER,
+                                        end = PAGE_GUTTER,
+                                        top = 12.dp,
+                                        bottom = 4.dp,
+                                    ),
+                            )
+                        }
+                    }
+                    // The first release on the shelves below, after Populer.
+            val topRelease = if (isArtist) page.sections.topRelease() else null
+            if (topRelease != null) {
+                item(key = "top-release") {
+                    TopReleaseCard(
+                        item = topRelease,
+                        palette = palette,
+                        onClick = { onSectionItemClick(topRelease) },
+                        onLongPress = onSectionItemLongPress?.let { { it(topRelease) } },
+                        saved = topRelease.browseId?.let { releaseLibrary[it]?.saved },
+                        onToggleSaved = onToggleReleaseLibrary?.let { toggle ->
+                            topRelease.browseId?.let { id -> { toggle(id) } }
+                        },
+                    )
+                }
+            }
+
                 } else {
-                    // Every row on an album carries the same sleeve, which is
-                    // already the largest thing on the page — Apple Music
-                    // numbers those rows instead, and so does this.
-                    val numbered = page.type == BrowseType.ALBUM
+                    // Numbered rows, as Spotify lists an album or a playlist:
+                    // the number stands where a repeated cover would.
+                    val numbered = page.type == BrowseType.ALBUM ||
+                        page.type == BrowseType.PLAYLIST
                     val isCurrentRow = playingRowMatcher(matches.map { it.value }, currentSong)
                     if (matches.isEmpty() && state.data.isNotEmpty()) {
                         item(key = "no-matches") {
@@ -808,6 +831,33 @@ fun DetailScreen(
                             isPlaying = isCurrent && isPlaying,
                             activeTint = palette.accent,
                             searchPlayingStyle = true,
+                            // The row's heart, ahead of its ⋮.
+                            trailing = onToggleLike?.let { toggle ->
+                                {
+                                    val liked = likeStatusOf(song) == LikeStatus.LIKE
+                                    IconButton(
+                                        onClick = { toggle(song) },
+                                        modifier = Modifier.size(40.dp),
+                                    ) {
+                                        Icon(
+                                            imageVector = if (liked) {
+                                                BitChordIcons.HeartFilled
+                                            } else {
+                                                BitChordIcons.Heart
+                                            },
+                                            contentDescription = stringResource(
+                                                if (liked) R.string.remove_from_liked else R.string.like,
+                                            ),
+                                            tint = if (liked) {
+                                                Color(0xFF1DB954)
+                                            } else {
+                                                palette.onBackgroundVariant
+                                            },
+                                            modifier = Modifier.size(22.dp),
+                                        )
+                                    }
+                                }
+                            },
                         )
                         if (position < matches.lastIndex) {
                             HorizontalDivider(
@@ -913,14 +963,11 @@ fun DetailScreen(
 }
 
 /**
- * An album or playlist, laid out as Apple Music does: the sleeve framed in the
- * middle of the page, the title, credit and meta under it, then Shuffle, a
- * labelled Play pill and Add to Library across one row.
- *
- * One flat page colour behind all of it — the sleeve is a picture *on* the
- * page, not the page's top edge, so there is nothing to blend into and no
- * layer drawn behind the list. Search, sort and the overflow menu are the top
- * bar's, not this header's.
+ * An album or playlist, as Spotify lays it out: the sleeve centred on a
+ * wash of its own colour dissolving into the page, the title big and
+ * left under it, the credit and the count beneath, then the save heart
+ * and shuffle on the left with the big green play circle on the right.
+ * Search, sort and the overflow menu are the top bar's, not this header's.
  */
 @Composable
 private fun ReleaseHeader(
@@ -951,13 +998,16 @@ private fun ReleaseHeader(
     // A placeholder is a sleeve or it is nothing, as on the player: blown out
     // to the page's width it would only tint the top of the screen.
     val bleed = fullBleed && page.thumbnailUrl != null && !artFailed
+    val isLocal = page.browseId.startsWith("local:")
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .background(
+                Brush.verticalGradient(listOf(palette.wash, palette.background)),
+            )
             // Clear of the floating bar, which only a full-bleed sleeve runs under.
-            .padding(top = if (bleed) 0.dp else topBarContentPadding(), bottom = 18.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+            .padding(top = if (bleed) 0.dp else topBarContentPadding(), bottom = 12.dp),
     ) {
         if (bleed) {
             Box(
@@ -1021,6 +1071,7 @@ private fun ReleaseHeader(
             }
         } else Box(
             Modifier
+                .align(Alignment.CenterHorizontally)
                 .size(sleeveSize)
                 .shadow(SLEEVE_SHADOW, SLEEVE_SHAPE)
                 .background(palette.elevated)
@@ -1058,31 +1109,41 @@ private fun ReleaseHeader(
             }
         }
 
-        Spacer(Modifier.height(20.dp))
-        Text(
-            text = page.title,
-            style = MaterialTheme.typography.headlineMedium,
-            color = palette.onBackground,
-            textAlign = TextAlign.Center,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = HEADER_GUTTER),
-        )
-        if (credit.isNotBlank()) {
-            Spacer(Modifier.height(2.dp))
+        Column(Modifier.padding(horizontal = PAGE_GUTTER)) {
+            Spacer(Modifier.height(20.dp))
             Text(
-                text = credit,
-                style = MaterialTheme.typography.titleLarge.copy(
-                    fontWeight = FontWeight.Normal,
-                    fontSize = 19.sp,
-                ),
-                color = palette.onBackgroundVariant,
-                textAlign = TextAlign.Center,
-                maxLines = 1,
+                text = page.title,
+                style = MaterialTheme.typography.headlineLarge,
+                fontWeight = FontWeight.Bold,
+                color = palette.onBackground,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier
-                    .padding(horizontal = HEADER_GUTTER)
-                    .let { m ->
+            )
+            // A playlist's own description, under its title as Spotify puts
+            // it. An album's blurb stays in the About section below.
+            val description = page.description?.takeIf {
+                it.isNotBlank() && page.type == BrowseType.PLAYLIST && !isLocal
+            }
+            if (description != null) {
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = description,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = palette.onBackgroundVariant,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (credit.isNotBlank()) {
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    text = credit,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = palette.onBackground,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.let { m ->
                         val id = artist?.artistId
                         if (id == null || onArtistClick == null) {
                             m
@@ -1091,105 +1152,91 @@ private fun ReleaseHeader(
                                 .clickable { onArtistClick(id, artist.artist) }
                         }
                     },
-            )
-        }
-        if (meta.isNotBlank()) {
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = meta,
-                style = MaterialTheme.typography.labelMedium,
-                color = palette.onBackgroundVariant,
-                textAlign = TextAlign.Center,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(horizontal = HEADER_GUTTER),
-            )
-        }
+                )
+            }
+            // "128 lagu • 7j 20m" once the tracks are in; the header's own
+            // meta line stands in while they load.
+            val metaLine = if (songs.isNotEmpty()) {
+                listOfNotNull(
+                    pluralStringResource(R.plurals.track_count_plural, songs.size, songs.size),
+                    songs.playtime(),
+                ).joinToString(" • ")
+            } else {
+                meta
+            }
+            if (metaLine.isNotBlank()) {
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = metaLine,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = palette.onBackgroundVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
 
-        if (songs.isNotEmpty()) {
-            // Only where YouTube said the release can be saved and the caller
-            // is willing to take the write — see [onToggleLibrary].
-            val library = page.library?.takeIf { onToggleLibrary != null }
-            Spacer(Modifier.height(18.dp))
-            Row(
-                modifier = Modifier
-                    .widthIn(max = RELEASE_ACTIONS_MAX_WIDTH)
-                    .fillMaxWidth()
-                    .padding(horizontal = HEADER_GUTTER),
-                horizontalArrangement = Arrangement.spacedBy(RELEASE_ACTION_GAP),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                if (page.browseId.startsWith("local:")) {
-                    // Already on this device — a folder, a download, a local
-                    // playlist — so there is no library to add it to, and a
-                    // greyed-out plus would only promise one. Apple Music's
-                    // own pair for that case: Play and Shuffle, side by side.
-                    ActionPill(
-                        icon = BitChordIcons.Play,
-                        label = stringResource(R.string.play),
-                        onClick = onPlay,
-                        filled = true,
-                        size = RELEASE_SIDE_BUTTON,
-                        modifier = Modifier.weight(1f),
-                    )
-                    ActionPill(
-                        icon = BitChordIcons.Shuffle,
-                        label = stringResource(R.string.shuffle),
-                        onClick = onShuffle,
-                        filled = false,
-                        size = RELEASE_SIDE_BUTTON,
-                        modifier = Modifier.weight(1f),
-                    )
-                    // The song cache's copies, saved to Downloads in one go —
-                    // from disk, so it works offline. See [LocalFolder.onDownload].
-                    onDownloadAll?.let {
-                        CircleIconButton(
-                            icon = Icons.Rounded.Download,
-                            contentDescription = stringResource(R.string.download_all),
-                            onClick = it,
-                            size = RELEASE_SIDE_BUTTON,
+            if (songs.isNotEmpty()) {
+                // Only where YouTube said the release can be saved and the caller
+                // is willing to take the write — see [onToggleLibrary].
+                val library = page.library?.takeIf { onToggleLibrary != null }
+                Spacer(Modifier.height(14.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (!isLocal) {
+                        // The save heart: filled green once the release is in
+                        // the library, an outline until then. Shown greyed
+                        // for a guest, rather than leaving a hole.
+                        val saved = library?.saved == true
+                        IconButton(
+                            onClick = { onToggleLibrary?.invoke() },
+                            enabled = library != null,
+                            modifier = Modifier
+                                .size(44.dp)
+                                .alpha(if (library != null) 1f else DISABLED_ACTION_ALPHA),
+                        ) {
+                            Icon(
+                                imageVector = if (saved) {
+                                    BitChordIcons.HeartFilled
+                                } else {
+                                    BitChordIcons.Heart
+                                },
+                                contentDescription = stringResource(
+                                    if (saved) R.string.remove_from_library else R.string.add_to_library,
+                                ),
+                                tint = if (saved) Color(0xFF1DB954) else palette.onBackground,
+                                modifier = Modifier.size(28.dp),
+                            )
+                        }
+                    }
+                    IconButton(onClick = onShuffle, modifier = Modifier.size(44.dp)) {
+                        Icon(
+                            imageVector = BitChordIcons.Shuffle,
+                            contentDescription = stringResource(R.string.shuffle),
+                            tint = palette.onBackground,
+                            modifier = Modifier.size(26.dp),
                         )
                     }
-                    return@Row
-                }
-                CircleIconButton(
-                    icon = BitChordIcons.Shuffle,
-                    contentDescription = stringResource(R.string.shuffle),
-                    onClick = onShuffle,
-                    haptic = Haptic.Resume,
-                    size = RELEASE_SIDE_BUTTON,
-                )
-                ActionPill(
-                    icon = BitChordIcons.Play,
-                    label = stringResource(R.string.play),
-                    onClick = onPlay,
-                    filled = true,
-                    size = RELEASE_SIDE_BUTTON,
-                    modifier = Modifier.weight(1f),
-                )
-                if (library != null) {
-                    CircleIconButton(
-                        // A tick, not a filled-in plus: the pair reads as
-                        // "not yet / done", which is what the state is.
-                        icon = if (library.saved) BitChordIcons.Check else BitChordIcons.Plus,
-                        contentDescription = if (library.saved) {
-                            stringResource(R.string.remove_from_library)
-                        } else {
-                            stringResource(R.string.add_to_library)
-                        },
-                        onClick = { onToggleLibrary?.invoke() },
-                        haptic = if (library.saved) Haptic.ToggleOff else Haptic.ToggleOn,
-                        size = RELEASE_SIDE_BUTTON,
-                    )
-                } else {
-                    // Shown but greyed out for a guest, rather than leaving a
-                    // hole beside Play.
-                    CircleIconButton(
-                        icon = BitChordIcons.Plus,
-                        contentDescription = stringResource(R.string.add_to_library),
-                        onClick = {},
-                        size = RELEASE_SIDE_BUTTON,
-                        enabled = false,
+                    // The song cache's copies, saved to Downloads in one go —
+                    // from disk, so it works offline. See [LocalFolder.onDownload].
+                    onDownloadAll?.let { downloadAll ->
+                        IconButton(onClick = downloadAll, modifier = Modifier.size(44.dp)) {
+                            Icon(
+                                imageVector = Icons.Rounded.Download,
+                                contentDescription = stringResource(R.string.download_all),
+                                tint = palette.onBackground,
+                                modifier = Modifier.size(26.dp),
+                            )
+                        }
+                    }
+                    Spacer(Modifier.weight(1f))
+                    PlayCircle(
+                        onClick = onPlay,
+                        size = 56.dp,
+                        iconScale = ARTIST_PLAY_ICON_SCALE,
+                        containerColor = Color(0xFF1DB954),
+                        iconColor = Color.Black,
                     )
                 }
             }
@@ -1420,8 +1467,10 @@ private fun ArtistHeader(
             val sizeFactor = if (isSignature) SIGNATURE_SCALE else 1f
             val maxLogoHeight = artHeight * ARTIST_LOGO_MAX_HEIGHT * sizeFactor
             Column(
-                modifier = Modifier.align(Alignment.BottomCenter),
-                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(start = PAGE_GUTTER, end = PAGE_GUTTER),
+                horizontalAlignment = Alignment.Start,
             ) {
             AsyncImage(
                 model = request,
@@ -1464,16 +1513,16 @@ private fun ArtistHeader(
         if (!logoShown) Text(
             text = page.title,
             style = MaterialTheme.typography.displayLarge,
-            color = palette.onBackground,
-            textAlign = TextAlign.Center,
+            fontWeight = FontWeight.Bold,
+            color = Color.White,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier
-                .align(Alignment.BottomCenter)
+                .align(Alignment.BottomStart)
                 // Bottom is half the top inset — the stats pills (or, absent
                 // those, the action row) sit closer under the name than the
                 // name sits under the artwork.
-                .padding(start = HEADER_GUTTER, end = HEADER_GUTTER, top = 14.dp, bottom = 7.dp),
+                .padding(start = PAGE_GUTTER, end = PAGE_GUTTER, top = 14.dp, bottom = 7.dp),
         )
     }
 }
@@ -1498,6 +1547,7 @@ private fun ArtistHeader(
 private fun PageBackground(
     page: DetailPage,
     palette: ArtworkPalette,
+    fadeColor: Color,
     canvas: CanvasArtwork?,
     artHeight: Dp,
     listState: LazyListState,
@@ -1573,10 +1623,10 @@ private fun PageBackground(
                     .background(
                         Brush.verticalGradient(
                             0.45f to Color.Transparent,
-                            0.65f to palette.wash.copy(alpha = 0.30f),
-                            0.82f to palette.wash.copy(alpha = 0.72f),
-                            0.94f to palette.wash.copy(alpha = 0.95f),
-                            1.00f to palette.wash,
+                            0.65f to fadeColor.copy(alpha = 0.30f),
+                            0.82f to fadeColor.copy(alpha = 0.72f),
+                            0.94f to fadeColor.copy(alpha = 0.95f),
+                            1.00f to fadeColor,
                         ),
                     ),
             )
@@ -1610,11 +1660,10 @@ private val SOFT_FOOT_MASK = Brush.verticalGradient(
 private val SOFT_FOOT_BLUR = 48.dp
 
 /**
- * Shuffle • Play • Star — the artist page's action row, as Apple Music lays
- * it out: a large Play circle with a small glass circle either side.
- *
- * The star is the page's existing subscribe toggle. Where the page offers none
- * (a guest) it stays, greyed out and untappable, so Play keeps the middle.
+ * Under the artist's name, as Spotify lays it out: the monthly listeners,
+ * then Ikuti and shuffle on the left with the big green play circle on
+ * the right. The pill is the page's existing subscribe toggle; where the
+ * page offers none (a guest) it stays, greyed out and untappable.
  */
 @Composable
 private fun ActionRow(
@@ -1624,109 +1673,74 @@ private fun ActionRow(
     /** The artist header's subscribe state, or null where it isn't offered. */
     subscription: SubscriptionState? = null,
     onToggleSubscription: (() -> Unit)? = null,
-    /** Apple's fill for the Play circle; null leaves it white. */
-    playColor: Color? = null,
+    /** "2,4 jt pendengar bulanan", when the header carried the count. */
+    monthlyListenerCount: String? = null,
+    subscriberCountText: String? = null,
+    palette: ArtworkPalette,
 ) {
-    Row(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = HEADER_GUTTER),
-        horizontalArrangement = Arrangement.spacedBy(ARTIST_ACTION_GAP, Alignment.CenterHorizontally),
-        verticalAlignment = Alignment.CenterVertically,
+            .padding(horizontal = PAGE_GUTTER),
     ) {
-        CircleIconButton(
-            icon = BitChordIcons.Shuffle,
-            contentDescription = stringResource(R.string.shuffle),
-            onClick = onShuffle,
-            haptic = Haptic.Resume,
-            size = ARTIST_SIDE_BUTTON,
-        )
-
-        PlayCircle(
-            onClick = onPlay,
-            size = ARTIST_PLAY_BUTTON,
-            iconScale = ARTIST_PLAY_ICON_SCALE,
-            containerColor = playColor ?: Color.White,
-        )
-
-        if (subscription != null) {
-            CircleIconButton(
-                icon = if (subscription.subscribed) Icons.Rounded.Star else Icons.Rounded.StarBorder,
-                contentDescription = stringResource(
-                    if (subscription.subscribed) R.string.unsubscribe else R.string.subscribe,
-                ),
-                onClick = { onToggleSubscription?.invoke() },
-                haptic = if (subscription.subscribed) Haptic.ToggleOff else Haptic.ToggleOn,
-                size = ARTIST_SIDE_BUTTON,
+        val listeners = monthlyListenerCount?.let {
+            stringResource(R.string.monthly_listeners, it.substringBefore(' '))
+        } ?: subscriberCountText?.let {
+            stringResource(R.string.subscribers, it.substringBefore(' '))
+        }
+        if (listeners != null) {
+            Text(
+                text = listeners,
+                style = MaterialTheme.typography.bodyMedium,
+                color = palette.onBackgroundVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 10.dp, bottom = 14.dp),
             )
-        } else {
-            CircleIconButton(
-                icon = Icons.Rounded.StarBorder,
-                contentDescription = stringResource(R.string.subscribe),
-                onClick = {},
-                size = ARTIST_SIDE_BUTTON,
-                enabled = false,
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            val subscribed = subscription?.subscribed == true
+            Box(
+                modifier = Modifier
+                    .alpha(if (subscription != null) 1f else DISABLED_ACTION_ALPHA)
+                    .clip(CircleShape)
+                    .border(1.dp, Color.White.copy(alpha = 0.45f), CircleShape)
+                    .clickable(enabled = subscription != null) {
+                        onToggleSubscription?.invoke()
+                    }
+                    .padding(horizontal = 18.dp, vertical = 9.dp),
+            ) {
+                Text(
+                    text = stringResource(if (subscribed) R.string.following else R.string.follow),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = palette.onBackground,
+                    maxLines = 1,
+                )
+            }
+            Spacer(Modifier.width(10.dp))
+            IconButton(onClick = onShuffle, modifier = Modifier.size(44.dp)) {
+                Icon(
+                    imageVector = BitChordIcons.Shuffle,
+                    contentDescription = stringResource(R.string.shuffle),
+                    tint = palette.onBackground,
+                    modifier = Modifier.size(26.dp),
+                )
+            }
+            Spacer(Modifier.weight(1f))
+            PlayCircle(
+                onClick = onPlay,
+                size = 56.dp,
+                iconScale = ARTIST_PLAY_ICON_SCALE,
+                containerColor = Color(0xFF1DB954),
+                iconColor = Color.Black,
             )
         }
     }
     Spacer(Modifier.height(bottomSpace))
-}
-
-/**
- * A labelled pill in the release page's action row. [filled] is Play: white
- * with black content, so the primary action survives every palette, filling
- * whatever width the row leaves it. Otherwise it wears the light veil and glass
- * rim of the circles beside it — Shuffle, on a page with no Add to sit opposite.
- */
-@Composable
-private fun ActionPill(
-    icon: ImageVector,
-    label: String,
-    onClick: () -> Unit,
-    filled: Boolean,
-    modifier: Modifier = Modifier,
-    size: Dp = 50.dp,
-) {
-    // Resume rather than a flat tap: both start a queue, and the rising pair
-    // says so.
-    val haptics = rememberHaptics()
-    val content = if (filled) Color.Black else MaterialTheme.colorScheme.onSurface
-    Row(
-        modifier = modifier
-            .height(size)
-            .clip(CircleShape)
-            .then(
-                if (filled) {
-                    Modifier.background(Color.White)
-                } else {
-                    Modifier
-                        .background(Color.White.copy(alpha = LIGHT_FILL_ALPHA), CircleShape)
-                        .liquidGlassRim(CircleShape)
-                        .border(1.dp, Color.White.copy(alpha = TOP_RELEASE_EDGE_ALPHA), CircleShape)
-                },
-            )
-            .clickable {
-                haptics.play(Haptic.Resume)
-                onClick()
-            }
-            .padding(horizontal = 24.dp),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = content,
-            modifier = Modifier.size(18.dp),
-        )
-        Spacer(Modifier.width(8.dp))
-        Text(
-            text = label,
-            style = MaterialTheme.typography.titleMedium,
-            color = content,
-            maxLines = 1,
-        )
-    }
 }
 
 /**
@@ -1739,6 +1753,8 @@ private fun PlayCircle(
     size: Dp,
     iconScale: Float,
     containerColor: Color,
+    /** The triangle's ink; transparent punches it out of the circle instead. */
+    iconColor: Color = Color.Transparent,
 ) {
     val haptics = rememberHaptics()
     val description = stringResource(R.string.play)
@@ -1764,66 +1780,26 @@ private fun PlayCircle(
                     lineTo(origin.x + 6.8f * unit, origin.y + 19.2f * unit)
                     close()
                 }
-                drawPath(triangle, Color.Black, blendMode = BlendMode.Clear)
+                val punch = iconColor == Color.Transparent
+                drawPath(
+                    triangle,
+                    if (punch) Color.Black else iconColor,
+                    blendMode = if (punch) BlendMode.Clear else BlendMode.SrcOver,
+                )
                 // The same round-joined pen the icon is drawn with.
                 drawPath(
                     triangle,
-                    Color.Black,
+                    if (punch) Color.Black else iconColor,
                     style = androidx.compose.ui.graphics.drawscope.Stroke(
                         width = 2f * unit,
                         cap = androidx.compose.ui.graphics.StrokeCap.Round,
                         join = androidx.compose.ui.graphics.StrokeJoin.Round,
                     ),
-                    blendMode = BlendMode.Clear,
+                    blendMode = if (punch) BlendMode.Clear else BlendMode.SrcOver,
                 )
             }
             .semantics { contentDescription = description },
     )
-}
-
-/**
- * Small circular icon-only button — Shuffle and its partner either side of
- * Play, on both the release and the artist page. A light veil with a hairline
- * edge, Apple's look for these, rather than the dark glass.
- */
-@Composable
-private fun CircleIconButton(
-    icon: ImageVector,
-    contentDescription: String,
-    onClick: () -> Unit,
-    haptic: Haptic = Haptic.Tap,
-    size: Dp = 50.dp,
-    /**
-     * False greys the button out and stops it taking taps, for an action the
-     * page offers but this user can't take — a guest's Add or Subscribe.
-     * Dimmed rather than dropped, so the row keeps its shape.
-     */
-    enabled: Boolean = true,
-) {
-    val haptics = rememberHaptics()
-    Box(
-        modifier = Modifier
-            .size(size)
-            .alpha(if (enabled) 1f else DISABLED_ACTION_ALPHA)
-            .clip(CircleShape)
-            .background(Color.White.copy(alpha = LIGHT_FILL_ALPHA), CircleShape)
-            // The glass rim the floating bars wear, with Liquid Glass on. Rim
-            // only: over the page's flat tint a blurred fill would look the same.
-            .liquidGlassRim(CircleShape)
-            .border(1.dp, Color.White.copy(alpha = TOP_RELEASE_EDGE_ALPHA), CircleShape)
-            .clickable(enabled = enabled) {
-                haptics.play(haptic)
-                onClick()
-            },
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = contentDescription,
-            tint = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.size(size * 0.44f),
-        )
-    }
 }
 
 /** "1.2M subscribers" and "3.4M monthly listeners", off the artist header. */
