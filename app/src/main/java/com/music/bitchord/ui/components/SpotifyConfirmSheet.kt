@@ -32,11 +32,12 @@ fun SpotifyConfirmSheet(
     text: @Composable () -> Unit,
     confirmButton: @Composable () -> Unit,
     dismissButton: (@Composable () -> Unit)? = null,
+    containerColor: Color = Color(0xFF1F1F1F),
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = Color(0xFF1F1F1F),
+        containerColor = containerColor,
         contentColor = Color.White,
     ) {
         Column(
