@@ -29,12 +29,12 @@ Versi terakhir yang dirilis adalah **v1.3.3**. Repositori ini bersifat privat, d
 
 ## Fitur Utama
 
-- **Antarmuka gaya Spotify.** Beranda, pemutar, layar lirik, halaman Koleksimu, pencarian, halaman album dan daftar putar, halaman artis, serta halaman Pengaturan berkartu terpisah.
+- **Antarmuka gaya Spotify.** Beranda, pemutar, layar lirik, halaman “Koleksimu”, pencarian, halaman album dan daftar putar, halaman artis, serta halaman Pengaturan berkartu terpisah.
 - **Konten YouTube Music.** Pencarian, pemutaran audio, antrean, favorit, radio, jelajah, dan masuk dengan akun YouTube untuk sinkronisasi koleksi.
-- **Ringan.** Berkas APK berukuran sekitar 21 MB untuk arsitektur arm64. Fitur berat yang tidak diperlukan — video, kanvas animasi, efek kaca dan blur, automix, DSP, Cast, Wear, dan modul televisi/web — telah dihapus atau dinonaktifkan.
-- **Bar pengatur suara.** Pemutar dilengkapi bar pengatur volume yang terletak di atas kartu lirik dan mengikuti tombol volume fisik perangkat.
+- **Ukuran ringkas.** Berkas APK berukuran sekitar 21 MB untuk arsitektur arm64. Fitur yang membebani perangkat dan tidak diperlukan — video, kanvas animasi, efek kaca dan blur, automix, DSP, Cast, Wear, dan modul televisi/web — telah dihapus atau dinonaktifkan.
+- **Bilah pengatur suara.** Pemutar dilengkapi bilah pengatur volume yang terletak di atas kartu lirik dan mengikuti tombol volume fisik perangkat.
 - **Lirik lengkap.** Lirik bersumber dari berbagai penyedia, antara lain lrc.red, BiniLyrics, BetterLyrics, LyricsPlus, Unison, YouTube Music, KuGou, LRCLIB, Genius, Megalobiz, dan SimpMusic, dilengkapi terjemahan dan romanisasi.
-- **Unduhan luring.** Lagu dapat diunduh untuk didengarkan tanpa koneksi internet. Cache aplikasi dibatasi maksimum 250 MB, dan unduhan luring tidak termasuk dalam batas tersebut.
+- **Unduhan luring.** Lagu dapat diunduh untuk didengarkan tanpa koneksi internet. Tembolok (cache) aplikasi dibatasi maksimum 250 MB, dan unduhan luring tidak termasuk dalam batas tersebut.
 - **Navigasi sederhana.** Bilah navigasi bawah terdiri atas tiga tombol: Beranda, Cari, dan Koleksi. Jelajah dan Radio dapat diakses melalui halaman Cari.
 
 ## Pemasangan
@@ -46,7 +46,7 @@ Versi terakhir yang dirilis adalah **v1.3.3**. Repositori ini bersifat privat, d
 
 ## Kebijakan Rilis
 
-Setiap perubahan baru diterbitkan terlebih dahulu sebagai **prerelease** untuk diuji. Rilis resmi diterbitkan hanya setelah perubahan tersebut disetujui.
+Setiap perubahan baru diterbitkan terlebih dahulu sebagai **pra-rilis (prerelease)** untuk diuji. Rilis resmi diterbitkan hanya setelah perubahan tersebut disetujui.
 
 ## Kredit
 
@@ -54,7 +54,7 @@ Echo dikembangkan di atas fondasi **BitChord**, karya Kushagra Singh ([@kushagra
 
 https://github.com/kushagrasinghx/BitChord
 
-Nama dan logo Echo, antarmuka gaya Spotify, Bahasa Indonesia penuh, pemangkasan fitur berat, serta penyesuaian lainnya dikerjakan untuk Echo. Terima kasih disampaikan kepada pengembang BitChord dan seluruh kontributornya.
+Nama dan logo Echo, antarmuka gaya Spotify, Bahasa Indonesia penuh, penyederhanaan fitur, serta penyesuaian lainnya dikerjakan untuk Echo. Terima kasih disampaikan kepada pengembang BitChord dan seluruh kontributornya.
 
 ## Lisensi
 
