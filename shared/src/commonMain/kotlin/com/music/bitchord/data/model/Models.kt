@@ -467,7 +467,7 @@ enum class SearchFilter(
     /** YouTube Music's mixed search page: songs, artists, albums and playlists. */
     ALL("Semua", null),
     SONGS("Lagu", "EgWKAQIIAWoKEAkQChAFEAMQBA=="),
-    VIDEOS("Videos", "EgWKAQIQAWoKEAkQChAFEAMQBA=="),
+    VIDEOS("Video", "EgWKAQIQAWoKEAkQChAFEAMQBA=="),
     ALBUMS("Album", "EgWKAQIYAWoKEAkQChAFEAMQBA=="),
     ARTISTS("Artis", "EgWKAQIgAWoKEAkQChAFEAMQBA=="),
     PLAYLISTS("Daftar putar", "EgWKAQIoAWoKEAkQChAFEAMQBA=="),

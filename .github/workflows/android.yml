@@ -75,25 +75,23 @@ jobs:
           ASSETS+=("/tmp/app-dev-arm64-v8a-benchmark.apk")
         fi
         echo "APK: $APK -> $NAMED_APK"
-        if gh release view "echo-v1.3.8-prerelease" >/dev/null 2>&1; then
-          gh release delete "echo-v1.3.8-prerelease" --cleanup-tag --yes
+        TAG="echo-v$VERSION"
+        if gh release view "$TAG" >/dev/null 2>&1; then
+          gh release delete "$TAG" --cleanup-tag --yes
         fi
-        cat > /tmp/catatan-rilis.md <<'EOF'
-        # Echo v1.3.8 (prerelease)
+        cat > /tmp/catatan-rilis.md <<EOF
+        # Echo $VERSION (prerelease)
 
-        Versi prerelease untuk pengujian. Rilis resmi terbaru tetap v1.3.7.
+        Versi prerelease untuk pengujian. Rilis resmi terbaru tetap v1.3.8.
 
         ## Yang berubah
-        - Menu lagu, album, artis, dan daftar putar kini tampil sebagai lembar bawah bergaya Spotify dengan sampul, judul, dan keterangan di bagian atas.
-        - Dialog konfirmasi tampil sebagai lembar bawah.
-        - Pemberitahuan dalam aplikasi tampil sebagai pil kecil di atas bilah bawah.
-        - Judul bagian antrean dan tombol Bagikan pada halaman lirik dirapikan mengikuti gaya yang sama.
-        - Isi menu, fungsi antrean, lirik, dan langkah masuk tidak berubah.
+        - Filter Video kembali di pencarian, supaya video YouTube biasa seperti versi speed up dan unggahan penggemar muncul dan bisa diputar audionya.
+        - Echo tetap audio saja; gambar video tidak ditampilkan.
 
         ## Cara pasang
         Unduh APK di bawah, lalu pasang menimpa versi sebelumnya. Data dan login tetap utuh, tidak perlu menghapus aplikasi terlebih dahulu.
         EOF
-        gh release create "echo-v1.3.8-prerelease" "${ASSETS[@]}" \
-          --title "Echo v1.3.8 (prerelease)" \
+        gh release create "$TAG" "${ASSETS[@]}" \
+          --title "Echo $VERSION (prerelease)" \
           --notes-file /tmp/catatan-rilis.md \
           --prerelease
