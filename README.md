@@ -51,11 +51,10 @@ kontributornya**. Mesin pemutar, pengambil lagu dari YouTube Music,
 lirik, unduhan, dan fondasi kodenya berasal dari BitChord — terima
 kasih untuk karya aslinya.
 
-Echo adalah salinan BitChord yang diubah untuk pemakaian pribadi
-(bukan fork resmi GitHub, karena fork repo publik tidak bisa dibuat
-privat). Perubahan Echo meliputi nama dan logo, tampang gaya Spotify,
-Bahasa Indonesia penuh, pemotongan fitur berat, dan penyesuaian lain
-seperti tertulis di atas.
+Echo adalah aplikasi **Riel Labs** untuk pemakaian pribadi,
+dikembangkan di atas fondasi BitChord dengan identitasnya sendiri:
+nama dan logo Echo, tampang gaya Spotify, Bahasa Indonesia penuh,
+pemotongan fitur berat, dan penyesuaian lain seperti tertulis di atas.
 
 ## Lisensi
 
