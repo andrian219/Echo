@@ -1,63 +1,63 @@
-# Echo
+<p align="center">
+  <img src="docs/logo.png" alt="Logo Echo" width="160">
+</p>
 
-Aplikasi musik Android buatan Riel Labs. Tampangnya gaya Spotify: hitam
-arang, aksen hijau. Lagunya dari YouTube Music.
+<h1 align="center">Echo</h1>
 
-Echo dibuat untuk dipakai sendiri. Bahasanya Indonesia saja, dan isinya
-cuma fitur yang memang dipakai.
+<p align="center">
+  Aplikasi pemutar musik Android Riel Labs
+</p>
 
-## Fitur
+## Tentang Echo
 
-Beranda, pemutar, lirik, Koleksimu, pencarian, halaman album, daftar
-putar, dan artis, semuanya satu gaya. Pengaturannya berkartu terpisah
-dengan saklar hijau. Layar pembukanya berlogo Echo, bilah bawahnya tiga
-tombol: Beranda, Cari, Koleksi.
+Echo adalah aplikasi pemutar musik Android yang dikembangkan oleh Riel Labs untuk pemakaian pribadi. Antarmuka aplikasi ini dirancang dengan gaya Spotify — latar hitam arang, aksen hijau, dan kartu membulat — sedangkan lagu dan kontennya bersumber dari YouTube Music. Seluruh antarmuka aplikasi menggunakan Bahasa Indonesia.
 
-Lagunya diambil dari YouTube Music. Bisa cari, putar, antre, favorit,
-radio, dan jelajah. Login akun YouTube juga bisa, buat koleksi dan
-saran pribadi.
+Versi terakhir yang dirilis adalah **v1.3.3**. Repositori ini bersifat privat, dan berkas APK tersedia pada halaman Releases bagi pemilik akun.
 
-Ukuran APK-nya sekitar 21 MB, arm64 saja. Fitur berat yang tidak dipakai
-sudah dibuang: video musik, animated canvas, liquid glass dan blur,
-automix, DSP, dengar bersama, Cast, Wear, modul TV, web, dan backend.
+## Tampilan Aplikasi
 
-Di pemutar ada bar pengatur suara, letaknya di atas kartu lirik.
+<p align="center">
+  <img src="docs/tampilan-artis.jpg" alt="Halaman artis Echo" width="200">
+  <img src="docs/tampilan-lirik.jpg" alt="Layar lirik Echo" width="200">
+  <img src="docs/tampilan-pengaturan.jpg" alt="Pengaturan tampilan Echo" width="200">
+  <img src="docs/tampilan-unduhan.jpg" alt="Pengaturan unduhan Echo" width="200">
+</p>
 
-Liriknya diambil dari banyak sumber: lrc.red, BiniLyrics, BetterLyrics,
-LyricsPlus, Unison, YouTube captions, YouTube Music, KuGou, LRCLIB,
-Genius, Megalobiz, dan SimpMusic. Terjemahan dan romanisasi juga ada.
+<p align="center">
+  <em>Halaman artis, layar lirik, pengaturan tampilan, dan pengaturan unduhan.</em>
+</p>
 
-Unduhan offline dan musik lokal dari HP jalan. Cache dibatasi 250 MB;
-yang paling lama tidak dipakai terhapus sendiri. Unduhan offline tidak
-ikut terhapus.
+## Fitur Utama
 
-## Status dan cara pasang
+- **Antarmuka gaya Spotify.** Beranda, pemutar, layar lirik, halaman Koleksimu, pencarian, halaman album dan daftar putar, halaman artis, serta halaman Pengaturan berkartu terpisah.
+- **Konten YouTube Music.** Pencarian, pemutaran audio, antrean, favorit, radio, jelajah, dan masuk dengan akun YouTube untuk sinkronisasi koleksi.
+- **Ringan.** Berkas APK berukuran sekitar 21 MB untuk arsitektur arm64. Fitur berat yang tidak diperlukan — video, kanvas animasi, efek kaca dan blur, automix, DSP, Cast, Wear, dan modul televisi/web — telah dihapus atau dinonaktifkan.
+- **Bar pengatur suara.** Pemutar dilengkapi bar pengatur volume yang terletak di atas kartu lirik dan mengikuti tombol volume fisik perangkat.
+- **Lirik lengkap.** Lirik bersumber dari berbagai penyedia, antara lain lrc.red, BiniLyrics, BetterLyrics, LyricsPlus, Unison, YouTube Music, KuGou, LRCLIB, Genius, Megalobiz, dan SimpMusic, dilengkapi terjemahan dan romanisasi.
+- **Unduhan luring.** Lagu dapat diunduh untuk didengarkan tanpa koneksi internet. Cache aplikasi dibatasi maksimum 250 MB, dan unduhan luring tidak termasuk dalam batas tersebut.
+- **Navigasi sederhana.** Bilah navigasi bawah terdiri atas tiga tombol: Beranda, Cari, dan Koleksi. Jelajah dan Radio dapat diakses melalui halaman Cari.
 
-Proyek pribadi. Repo ini privat, tidak dibuka untuk umum.
+## Pemasangan
 
-Versi terakhir v1.3.3. APK-nya ada di halaman Releases repo ini, harus
-login GitHub dulu. Pasang seperti biasa. Update berikutnya tinggal
-dipasang menimpa, data dan login tetap utuh.
+1. Masuk ke GitHub dengan akun pemilik repositori.
+2. Buka halaman **Releases** dan unduh berkas APK versi terakhir.
+3. Pasang berkas APK tersebut pada perangkat Android (arm64, Android 8 atau lebih baru).
+4. Pembaruan dapat dipasang menimpa versi sebelumnya tanpa menghapus aplikasi, sehingga data dan status masuk tetap tersimpan.
 
-Perubahan baru keluar sebagai prerelease dulu buat diuji. Rilis resmi
-hanya sesudah disetujui pemiliknya.
+## Kebijakan Rilis
 
-## Kredit: BitChord
+Setiap perubahan baru diterbitkan terlebih dahulu sebagai **prerelease** untuk diuji. Rilis resmi diterbitkan hanya setelah perubahan tersebut disetujui.
 
-Echo dibangun di atas [BitChord](https://github.com/kushagrasinghx/BitChord),
-klien YouTube Music open-source karya Kushagra Singh
-([@kushagrasinghx](https://github.com/kushagrasinghx)) dan para
-kontributornya. Mesin pemutar, pengambil lagu, lirik, unduhan, dan
-fondasi kodenya dari BitChord. Terima kasih untuk karya aslinya.
+## Kredit
 
-Nama dan logo Echo, tampang gaya Spotify, Bahasa Indonesia penuh, dan
-pemotongan fitur beratnya dikerjakan di Riel Labs.
+Echo dikembangkan di atas fondasi **BitChord**, karya Kushagra Singh ([@kushagrasinghx](https://github.com/kushagrasinghx)) beserta para kontributornya. Mesin pemutaran dan fondasi aplikasi berasal dari BitChord, yang dapat diakses pada repositori aslinya:
+
+https://github.com/kushagrasinghx/BitChord
+
+Nama dan logo Echo, antarmuka gaya Spotify, Bahasa Indonesia penuh, pemangkasan fitur berat, serta penyesuaian lainnya dikerjakan oleh Riel Labs. Riel Labs menyampaikan terima kasih kepada pengembang BitChord dan seluruh kontributornya.
 
 ## Lisensi
 
-GPL-3.0, sama seperti BitChord. Berkas [LICENSE](LICENSE) dan kredit
-serta hak cipta asli BitChord dipertahankan utuh di repo ini.
+Echo dilisensikan di bawah **GNU General Public License v3.0 (GPL-3.0)**, mengikuti lisensi BitChord. Berkas `LICENSE` serta pemberitahuan hak cipta asli dipertahankan sebagaimana mestinya.
 
-Echo tidak berafiliasi dengan YouTube, Google, Spotify, atau Apple.
-Nama dan merek itu milik pemiliknya masing-masing. Tampang Echo hanya
-terinspirasi gaya Spotify, tanpa memakai nama atau logonya.
+Echo tidak berafiliasi dengan YouTube, Google, Spotify, maupun Apple. Seluruh nama dan merek dagang yang disebutkan merupakan milik pemiliknya masing-masing.
