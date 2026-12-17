@@ -42,69 +42,67 @@ enum class LyricsSource(
     // the middleman, and it is the one a dead mirror can't take down with it.
     LRC_RED(
         label = "lrc.red",
-        detail = "Apple timings by recording, syllable by syllable",
+        detail = "Waktu Apple per rekaman, suku kata demi suku kata",
         wordSynced = true,
     ),
     BINI_LYRICS(
         label = "BiniLyrics",
-        detail = "The same Apple timings, matched on the recording itself",
+        detail = "Waktu Apple yang sama, dicocokkan dari rekamannya",
         wordSynced = true,
     ),
     BETTER_LYRICS(
         label = "BetterLyrics",
-        detail = "Apple Music timings, word by word",
+        detail = "Waktu Apple Music, kata demi kata",
         wordSynced = true,
     ),
     BETTER_LYRICS_PORTATO(
         label = "BetterLyrics Portato",
-        detail = "QQ Music karaoke timings through BetterLyrics",
+        detail = "Waktu karaoke QQ Music lewat BetterLyrics",
         wordSynced = true,
     ),
     LYRICS_PLUS(
         label = "LyricsPlus",
-        detail = "Syllable by syllable, on community mirrors",
+        detail = "Suku kata demi suku kata, di server komunitas",
         wordSynced = true,
     ),
     SIMP_MUSIC(
         label = "SimpMusic",
-        detail = "Matched on the video, so never the wrong edit",
+        detail = "Dicocokkan dari videonya, tidak akan salah versi",
         wordSynced = true,
-        hidden = true,
     ),
     UNISON(
         label = "Unison",
-        detail = "Contributed by listeners, so it has what nobody licensed",
+        detail = "Sumbangan pendengar, punya yang tidak dilisensikan",
         wordSynced = true,
     ),
     YOUTUBE_TRANSCRIPT(
         label = "YouTube captions",
-        detail = "Timed captions matched to the exact playing video",
+        detail = "Teks video berwaktu, persis video yang diputar",
         wordSynced = false,
     ),
     YOUTUBE_MUSIC(
         label = "YouTube Music",
-        detail = "Timed lyrics from the playing video's Lyrics tab",
+        detail = "Lirik berwaktu dari tab Lirik video yang diputar",
         wordSynced = false,
     ),
     MEGALOBIZ(
         label = "Megalobiz",
-        detail = "Community-made, whole-line LRC",
+        detail = "Buatan komunitas, LRC per baris",
         wordSynced = false,
-        hidden = true,
     ),
     KUGOU(
         label = "KuGou",
-        detail = "Whole lines, strong outside the English catalogue",
+        detail = "Per baris, kuat di luar katalog Inggris",
         wordSynced = false,
     ),
     LRCLIB(
         label = "LRCLIB",
-        detail = "Whole lines only, and always up",
+        detail = "Per baris saja, dan selalu hidup",
         wordSynced = false,
     ),
     GENIUS(
         label = "Genius",
-        detail = "Plain text fallback, massive web catalogue",
+        detail = "Cadangan teks biasa, katalog web sangat besar",
         wordSynced = false,
     ),
     ;

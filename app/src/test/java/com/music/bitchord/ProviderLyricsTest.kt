@@ -29,7 +29,8 @@ class ProviderLyricsTest {
 
     @Test
     fun `hidden providers are kept but never offered`() {
-        assertTrue(LyricsSource.entries.containsAll(listOf(LyricsSource.SIMP_MUSIC, LyricsSource.MEGALOBIZ)))
+        // SimpMusic and Megalobiz are offered since Echo v1.3.3.
+        assertTrue(LyricsSource.offered.containsAll(listOf(LyricsSource.SIMP_MUSIC, LyricsSource.MEGALOBIZ)))
         assertTrue(LyricsSource.offered.none { it.hidden })
         assertEquals(LyricsSource.LRC_RED, LyricsSource.offered.first())
     }
