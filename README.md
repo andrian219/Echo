@@ -28,10 +28,10 @@ Berkas APK tersedia untuk diunduh pada halaman Releases. Tombol **Unduh APK** di
 ## Tampilan Aplikasi
 
 <p align="center">
-  <img src="docs/tampilan-beranda.jpg" alt="Beranda Echo" width="200">
-  <img src="docs/tampilan-pemutar.jpg" alt="Pemutar Echo" width="200">
-  <img src="docs/tampilan-cari.jpg" alt="Pencarian Echo" width="200">
-  <img src="docs/tampilan-artis.jpg" alt="Halaman artis Echo" width="200">
+  <img src="docs/tampilan-beranda.jpg" alt="Beranda Echo" width="180">
+  <img src="docs/tampilan-pemutar.jpg" alt="Pemutar Echo" width="180">
+  <img src="docs/tampilan-cari.jpg" alt="Pencarian Echo" width="180">
+  <img src="docs/tampilan-artis.jpg" alt="Halaman artis Echo" width="180">
 </p>
 
 <p align="center">
@@ -48,23 +48,25 @@ Berkas APK tersedia untuk diunduh pada halaman Releases. Tombol **Unduh APK** di
 - **Unduhan luring.** Lagu dapat diunduh untuk didengarkan tanpa koneksi internet. Tembolok (cache) aplikasi dibatasi maksimum 250 MB, dan unduhan luring tidak termasuk dalam batas tersebut.
 - **Navigasi sederhana.** Bilah navigasi bawah terdiri atas tiga tombol: Beranda, Cari, dan Koleksi. Jelajah dan Radio dapat diakses melalui halaman Cari.
 
+## Spesifikasi Minimum
+
+- Android 8.0 (API 26) atau lebih baru.
+- Prosesor 64-bit ARM (arm64).
+- RAM minimal 3 GB disarankan; perangkat dengan RAM 2 GB dapat menjalankan aplikasi, tetapi kinerjanya akan terasa berat.
+- Ruang kosong sekitar 50 MB untuk aplikasi, di luar lagu yang diunduh untuk didengarkan luring.
+- Koneksi internet untuk pemutaran lagu secara streaming dan pengambilan lirik.
+
 ## Pemasangan
 
-1. Unduh berkas APK versi terakhir melalui tombol **Unduh APK** di bagian atas halaman ini, atau langsung melalui tautan berikut: [Unduh Echo versi terakhir](https://github.com/andrian219/Echo/releases/latest/download/app-dev-arm64-v8a-benchmark.apk). Unduhan dapat dilakukan tanpa masuk ke GitHub.
-2. Pasang berkas APK tersebut pada perangkat Android (arm64, Android 8 atau lebih baru).
+1. Unduh APK melalui tombol **Unduh APK** di bagian atas halaman ini.
+2. Pasang berkas APK tersebut pada perangkat Android.
 3. Pembaruan dapat dipasang menimpa versi sebelumnya tanpa menghapus aplikasi, sehingga data dan status masuk tetap tersimpan.
-
-## Kebijakan Rilis
-
-Setiap perubahan baru diterbitkan terlebih dahulu sebagai **pra-rilis (prerelease)** untuk diuji. Rilis resmi diterbitkan hanya setelah perubahan tersebut disetujui.
 
 ## Kredit
 
-Echo dikembangkan di atas fondasi **BitChord**, karya Kushagra Singh ([@kushagrasinghx](https://github.com/kushagrasinghx)) beserta para kontributornya. Mesin pemutaran dan fondasi aplikasi berasal dari BitChord, yang dapat diakses pada repositori aslinya:
+Dibangun di atas BitChord oleh [@kushagrasinghx](https://github.com/kushagrasinghx):
 
 https://github.com/kushagrasinghx/BitChord
-
-Nama dan logo Echo, antarmuka gaya Spotify, Bahasa Indonesia penuh, penyederhanaan fitur, serta penyesuaian lainnya dikerjakan untuk Echo. Terima kasih disampaikan kepada pengembang BitChord dan seluruh kontributornya.
 
 ## Lisensi
 
