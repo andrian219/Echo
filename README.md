@@ -17,6 +17,7 @@
 
 <p align="center">
   <a href="https://github.com/andrian219/Echo/releases/latest"><img src="https://img.shields.io/badge/Unduh_APK-Terbaru-1DB954?style=for-the-badge&amp;logo=android&amp;logoColor=white" alt="Unduh APK Echo terbaru" height="40"></a>
+  <a href="https://trakteer.id/riel283"><img src="https://img.shields.io/badge/Dukung_di-Trakteer-BF1E2E?style=for-the-badge" alt="Dukung di Trakteer" height="40"></a>
 </p>
 
 ## Tentang Echo
