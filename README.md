@@ -8,6 +8,13 @@
   Aplikasi pemutar musik Android
 </p>
 
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/Lisensi-GPL--3.0-blue.svg" alt="Lisensi GPL-3.0"></a>
+  <a href="https://github.com/andrian219/Echo/releases"><img src="https://img.shields.io/badge/Platform-Android-3DDC84?logo=android&amp;logoColor=white" alt="Platform Android"></a>
+  <a href="https://github.com/andrian219/Echo/releases"><img src="https://img.shields.io/badge/Versi-v1.3.3-informational.svg" alt="Versi v1.3.3"></a>
+  <img src="https://img.shields.io/badge/Bahasa-Indonesia-red.svg" alt="Bahasa Indonesia">
+</p>
+
 ## Tentang Echo
 
 Echo adalah aplikasi pemutar musik Android. Antarmuka aplikasi ini dirancang dengan gaya Spotify — latar hitam arang, aksen hijau, dan kartu membulat — sedangkan lagu dan kontennya bersumber dari YouTube Music. Seluruh antarmuka aplikasi menggunakan Bahasa Indonesia.
