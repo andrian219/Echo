@@ -64,7 +64,7 @@ Berkas APK tersedia untuk diunduh pada halaman Releases. Tombol **Unduh APK** di
 
 ## Kredit
 
-Dibangun di atas BitChord oleh [@kushagrasinghx](https://github.com/kushagrasinghx):
+Terima kasih kepada @kushagrasinghx dan para kontributor BitChord atas fondasi yang menjadi dasar Echo.
 
 https://github.com/kushagrasinghx/BitChord
 
