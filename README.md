@@ -59,7 +59,7 @@ The APK file is available for download on the Releases page. The **Download APK*
 
 - Android 8.0 (API 26) or newer.
 - 64-bit ARM processor (arm64).
-- A minimum of 3 GB of RAM is recommended; devices with 2 GB of RAM can run the application, but performance will feel heavy.
+- A minimum of 3 GB of RAM is recommended; devices with 2 GB of RAM can run the application, but performance may be sluggish.
 - Approximately 50 MB of free space for the application, excluding songs downloaded for offline listening.
 - An internet connection for streaming songs and retrieving lyrics.
 
