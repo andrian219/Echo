@@ -1,84 +1,86 @@
+<p align="center"><a href="README.md">English</a> | <a href="README.id.md">Bahasa Indonesia</a></p>
+
 <p align="center">
-  <img src="docs/logo.png" alt="Logo Echo" width="160">
+  <img src="docs/logo.png" alt="Echo logo" width="160">
 </p>
 
 <h1 align="center">Echo</h1>
 
 <p align="center">
-  Aplikasi pemutar musik Android
+  An Android music player application
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/Lisensi-GPL--3.0-blue.svg" alt="Lisensi GPL-3.0"></a>
-  <a href="https://github.com/andrian219/Echo/releases"><img src="https://img.shields.io/badge/Platform-Android-3DDC84?logo=android&amp;logoColor=white" alt="Platform Android"></a>
-  <a href="https://github.com/andrian219/Echo/releases/latest"><img src="https://img.shields.io/github/v/release/andrian219/Echo?label=Versi&amp;display_name=release&amp;color=informational" alt="Versi terbaru"></a>
-  <a href="https://github.com/andrian219/Echo/releases"><img src="https://img.shields.io/github/downloads/andrian219/Echo/total?label=Unduhan" alt="Jumlah unduhan"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-blue.svg" alt="GPL-3.0 License"></a>
+  <a href="https://github.com/andrian219/Echo/releases"><img src="https://img.shields.io/badge/Platform-Android-3DDC84?logo=android&amp;logoColor=white" alt="Android platform"></a>
+  <a href="https://github.com/andrian219/Echo/releases/latest"><img src="https://img.shields.io/github/v/release/andrian219/Echo?label=Version&amp;display_name=release&amp;color=informational" alt="Latest version"></a>
+  <a href="https://github.com/andrian219/Echo/releases"><img src="https://img.shields.io/github/downloads/andrian219/Echo/total?label=Downloads" alt="Download count"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/andrian219/Echo/releases/latest"><img src="https://img.shields.io/badge/Unduh_APK-Terbaru-1DB954?style=for-the-badge&amp;logo=android&amp;logoColor=white" alt="Unduh APK Echo terbaru" height="40"></a>
+  <a href="https://github.com/andrian219/Echo/releases/latest"><img src="https://img.shields.io/badge/Download_APK-Latest-1DB954?style=for-the-badge&amp;logo=android&amp;logoColor=white" alt="Download the latest Echo APK" height="40"></a>
 </p>
 
-## Tentang Echo
+## About Echo
 
-Echo adalah aplikasi pemutar musik Android. Antarmuka aplikasi ini dirancang dengan gaya Spotify — latar hitam arang, aksen hijau, dan kartu membulat — sedangkan lagu dan kontennya bersumber dari YouTube Music. Seluruh antarmuka aplikasi menggunakan Bahasa Indonesia.
+Echo is an Android music player application. Its interface is designed in the Spotify style — a charcoal-black background, green accents, and rounded cards — while its songs and content come from YouTube Music. The interface is in Indonesian by default, with English as an option.
 
-Berkas APK tersedia untuk diunduh pada halaman Releases. Tombol **Unduh APK** di bagian atas halaman ini selalu mengarah ke rilis resmi terakhir.
+The APK file is available for download on the Releases page. The **Download APK** button at the top of this page always points to the latest official release.
 
-## Tampilan Aplikasi
-
-<p align="center">
-  <img src="docs/tampilan-beranda-pencarian.jpg" alt="Beranda dan pencarian Echo" width="720">
-</p>
+## App Screenshots
 
 <p align="center">
-  <em>Beranda dan pencarian.</em>
+  <img src="docs/tampilan-beranda-pencarian.jpg" alt="Echo home and search" width="720">
 </p>
 
 <p align="center">
-  <img src="docs/tampilan-pemutar-artis.jpg" alt="Pemutar dan halaman artis Echo" width="720">
+  <em>Home and search.</em>
 </p>
 
 <p align="center">
-  <em>Pemutar dan halaman artis.</em>
+  <img src="docs/tampilan-pemutar-artis.jpg" alt="Echo player and artist page" width="720">
 </p>
 
-## Fitur Utama
+<p align="center">
+  <em>Player and artist page.</em>
+</p>
 
-- **Antarmuka gaya Spotify.** Beranda, pemutar, layar lirik, halaman “Koleksimu”, pencarian, halaman album dan daftar putar, halaman artis, serta halaman Pengaturan berkartu terpisah.
-- **Konten YouTube Music.** Pencarian, pemutaran audio, antrean, favorit, radio, jelajah, dan masuk dengan akun YouTube untuk sinkronisasi koleksi.
-- **Ukuran ringkas.** Berkas APK berukuran sekitar 21 MB untuk arsitektur arm64. Fitur yang membebani perangkat dan tidak diperlukan — video, kanvas animasi, efek kaca dan blur, automix, DSP, Cast, Wear, dan modul televisi/web — telah dihapus atau dinonaktifkan.
-- **Bilah pengatur suara.** Pemutar dilengkapi bilah pengatur volume yang terletak di atas kartu lirik dan mengikuti tombol volume fisik perangkat.
-- **Lirik lengkap.** Lirik bersumber dari berbagai penyedia, antara lain lrc.red, BiniLyrics, BetterLyrics, LyricsPlus, Unison, YouTube Music, KuGou, LRCLIB, Genius, Megalobiz, dan SimpMusic, dilengkapi terjemahan dan romanisasi.
-- **Unduhan luring.** Lagu dapat diunduh untuk didengarkan tanpa koneksi internet. Tembolok (cache) aplikasi dibatasi maksimum 250 MB, dan unduhan luring tidak termasuk dalam batas tersebut.
-- **Navigasi sederhana.** Bilah navigasi bawah terdiri atas tiga tombol: Beranda, Cari, dan Koleksi. Jelajah dan Radio dapat diakses melalui halaman Cari.
+## Key Features
 
-## Spesifikasi Minimum
+- **Spotify-style interface.** Home, player, lyrics screen, "Your Library" page, search, album and playlist pages, artist page, and a Settings page with separate cards.
+- **YouTube Music content.** Search, audio playback, queue, favourites, radio, browse, and sign-in with a YouTube account for collection synchronisation.
+- **Compact size.** The APK file is approximately 21 MB for the arm64 architecture. Features that burden the device and are not needed — video, animated canvas, glass and blur effects, automix, DSP, Cast, Wear, and television/web modules — have been removed or disabled.
+- **Volume bar.** The player includes a volume bar located above the lyrics card that follows the device's physical volume buttons.
+- **Complete lyrics.** Lyrics come from various providers, including lrc.red, BiniLyrics, BetterLyrics, LyricsPlus, Unison, YouTube Music, KuGou, LRCLIB, Genius, Megalobiz, and SimpMusic, complete with translation and romanisation.
+- **Offline downloads.** Songs can be downloaded for listening without an internet connection. The application cache is limited to a maximum of 250 MB, and offline downloads are not included in that limit.
+- **Simple navigation.** The bottom navigation bar consists of three buttons: Home, Search, and Library. Browse and Radio can be accessed through the Search page.
 
-- Android 8.0 (API 26) atau lebih baru.
-- Prosesor 64-bit ARM (arm64).
-- RAM minimal 3 GB disarankan; perangkat dengan RAM 2 GB dapat menjalankan aplikasi, tetapi kinerjanya akan terasa berat.
-- Ruang kosong sekitar 50 MB untuk aplikasi, di luar lagu yang diunduh untuk didengarkan luring.
-- Koneksi internet untuk pemutaran lagu secara streaming dan pengambilan lirik.
+## Minimum Specifications
 
-## Pemasangan
+- Android 8.0 (API 26) or newer.
+- 64-bit ARM processor (arm64).
+- A minimum of 3 GB of RAM is recommended; devices with 2 GB of RAM can run the application, but performance will feel heavy.
+- Approximately 50 MB of free space for the application, excluding songs downloaded for offline listening.
+- An internet connection for streaming songs and retrieving lyrics.
 
-1. Unduh APK melalui tombol **Unduh APK** di bagian atas halaman ini.
-2. Pasang berkas APK tersebut pada perangkat Android.
-3. Pembaruan dapat dipasang menimpa versi sebelumnya tanpa menghapus aplikasi, sehingga data dan status masuk tetap tersimpan.
+## Installation
 
-## Kredit
+1. Download the APK through the **Download APK** button at the top of this page.
+2. Install the APK file on the Android device.
+3. Updates can be installed over the previous version without uninstalling the application, so data and sign-in status remain saved.
 
-Terima kasih kepada @kushagrasinghx dan para kontributor BitChord atas fondasi yang menjadi dasar Echo.
+## Credits
+
+Thanks to @kushagrasinghx and the BitChord contributors for the foundation on which Echo is built.
 
 https://github.com/kushagrasinghx/BitChord
 
-## Lisensi
+## License
 
-Echo dilisensikan di bawah **GNU General Public License v3.0 (GPL-3.0)**, mengikuti lisensi BitChord. Berkas `LICENSE` serta pemberitahuan hak cipta asli dipertahankan sebagaimana mestinya.
+Echo is licensed under the **GNU General Public License v3.0 (GPL-3.0)**, following the BitChord license. The `LICENSE` file and the original copyright notices are retained as appropriate.
 
-Echo tidak berafiliasi dengan YouTube, Google, Spotify, maupun Apple. Seluruh nama dan merek dagang yang disebutkan merupakan milik pemiliknya masing-masing.
+Echo is not affiliated with YouTube, Google, Spotify, or Apple. All names and trademarks mentioned belong to their respective owners.
 
-## Dukung
+## Support
 
-<p align="center"><a href="https://trakteer.id/riel283"><img src="https://img.shields.io/badge/Dukung_di-Trakteer-BF1E2E?style=for-the-badge" alt="Dukung di Trakteer" height="40"></a></p>
+<p align="center"><a href="https://trakteer.id/riel283"><img src="https://img.shields.io/badge/Support_on-Trakteer-BF1E2E?style=for-the-badge" alt="Support on Trakteer" height="40"></a></p>
