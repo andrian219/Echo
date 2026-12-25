@@ -24,6 +24,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.music.bitchord.data.model.CARD_ART_PX
 import com.music.bitchord.data.model.HomeShelf
@@ -103,8 +104,8 @@ internal fun SpeedDialShelf(
         Text(
             text = stringResource(Res.string.shelf_listen_again),
             style = MaterialTheme.typography.titleLarge.copy(
-                fontSize = androidx.compose.ui.unit.sp(20),
-                lineHeight = androidx.compose.ui.unit.sp(26),
+                fontSize = 20.sp,
+                lineHeight = 26.sp,
             ),
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onBackground,

@@ -272,6 +272,7 @@ fun LibraryScreen(
                         )
                     }
                 }
+            }
             if (!signedIn) {
                 if (links.isNotEmpty()) {
                     item(key = "links") { LibraryLinkList(links = links, onClick = onShelfItemClick) }
