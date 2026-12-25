@@ -77,7 +77,7 @@ object UpdateChecker {
                     if (!isNewer(latest, installed)) return@use Result.UpToDate
                     val apkUrl = release["assets"]?.jsonArray
                         ?.map { it.jsonObject }
-                        ?.firstOrNull { val name = it["name"]?.jsonPrimitive?.content; name == "echo-$latest.apk" || name == OLD_APK_ASSET }
+                        ?.firstOrNull { isApkAsset(it["name"]?.jsonPrimitive?.content, latest) }
                         ?.get("browser_download_url")?.jsonPrimitive?.content
                         ?: return@use Result.Failed
                     Result.Available(Update(latest, apkUrl))
@@ -155,6 +155,12 @@ object UpdateChecker {
         val (major, minor, patch) = match.destructured
         return "$major.$minor.${patch.ifEmpty { "0" }}"
     }
+
+    /** echo-1.41.apk and echo-1.41.0.apk both name the 1.41.0 release. */
+    internal fun isApkAsset(name: String?, latest: String): Boolean =
+        name == OLD_APK_ASSET ||
+            (name != null && name.startsWith("echo-") && name.endsWith(".apk") &&
+                versionOf(name) == latest)
 
     internal fun isNewer(latest: String, installed: String): Boolean {
         fun parts(version: String) =

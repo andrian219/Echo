@@ -680,6 +680,8 @@ private fun BitChordApp(
         if (selectedTab == TAB_EXPLORE || selectedTab == TAB_SEARCH) {
             viewModel.onExploreShown()
         }
+        // Koleksi's Terakhir diputar order ranks by listening history.
+        if (selectedTab == TAB_LIBRARY) viewModel.loadHistoryIfNeeded()
     }
     /**
      * Whether the player's sheet is up. The player is always a full-screen
@@ -4005,7 +4007,7 @@ private fun BitChordApp(
                                 // own playlists get rename and delete on top of what a saved
                                 // album or a Liked Music card gets. Holding an artist still
                                 // does nothing; see [onBrowseLongPress].
-                                onShelfItemLongPress = onBrowseLongPress,
+                                onShelfItemLongPress = onShelfLongPress,
                                 onNewPlaylist = { creatingPlaylist = true },
                                 onImportSpotifyPlaylist = { showSpotifyImportDialog = true },
                                 onShowAll = { shelf -> navigator.push(AppRoute.LibraryShowAll(shelf)) },

@@ -186,7 +186,7 @@
     <string name="saved_to_youtube_music">Saved to YouTube Music</string>
     <string name="search">Search</string>
     <string name="search_empty">Search millions of songs on YouTube Music.</string>
-    <string name="search_hint">Artists, Songs, Lyrics and More</string>
+    <string name="search_hint">Songs, artists, albums, or playlists</string>
     <string name="your_library">Your Library</string><string name="liked_songs">Liked Songs</string><string name="playlist_label">Playlist</string><string name="browse_all">Browse all</string><string name="radio">Radio</string><string name="radio_subtitle">Mix for you</string><string name="podcasts">Podcasts</string><string name="search_library_empty">Search the songs in your Local Music folder.</string>
     <string name="search_library_hint">Songs, Artists and Albums</string>
     <string name="search_addons_hint">Search your addons</string>

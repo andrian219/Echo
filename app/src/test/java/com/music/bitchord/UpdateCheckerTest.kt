@@ -27,6 +27,9 @@ class UpdateCheckerTest {
         assertFalse(UpdateChecker.isNewer("1.4.0", "1.41-beta.1"))
         assertTrue(UpdateChecker.isNewer("1.41", "1.41-beta.1"))
         assertFalse(UpdateChecker.isNewer("1.41-beta.1", "1.41"))
+        assertTrue(UpdateChecker.isApkAsset("echo-1.41.apk", "1.41.0"))
+        assertTrue(UpdateChecker.isApkAsset("echo-1.41.0.apk", "1.41.0"))
+        assertFalse(UpdateChecker.isApkAsset("echo-1.40.apk", "1.41.0"))
         assertFalse(UpdateChecker.isNewer("1.3.5", "1.3.5"))
         assertFalse(UpdateChecker.isNewer("1.3.4", "1.3.5"))
     }

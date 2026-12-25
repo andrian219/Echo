@@ -994,6 +994,7 @@ private fun TypeaheadSongRow(
  * is empty — the same spot Spotify and Apple Music put it, and the reason the
  * blank search page isn't just a sentence any more.
  */
+@OptIn(ExperimentalLayoutApi::class)
 private fun LazyListScope.recentSearches(
     history: List<SearchHistoryEntity>,
     currentSong: Song?,
@@ -1030,7 +1031,6 @@ private fun LazyListScope.recentSearches(
     }
     item(key = "recent:chips") {
         // Spotify's recent searches: removable chips, newest first.
-        @OptIn(ExperimentalLayoutApi::class)
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),

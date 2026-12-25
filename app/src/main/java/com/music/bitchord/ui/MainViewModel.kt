@@ -2269,6 +2269,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
      * signed-out message straight away, since there is no account to have a
      * history on.
      */
+    /** History for Koleksi's order, fetched once until it succeeds. */
+    fun loadHistoryIfNeeded() {
+        if (_history.value !is UiState.Success) loadHistory()
+    }
+
     fun loadHistory() {
         if (!_signedIn.value) {
             _history.value = UiState.Error(text(R.string.history_sign_in_required))

@@ -94,7 +94,7 @@
     <string name="search_empty">Cari jutaan lagu di YouTube Music.</string>
     <string name="recent_searches">Pencarian terbaru</string>
     <string name="clear">Hapus</string>
-    <string name="search_hint">Artis, Lagu, Lirik, dan Lainnya</string>
+    <string name="search_hint">Lagu, artis, album, atau daftar putar</string>
     <string name="settings_search_hint">Cari pengaturan</string>
     <string name="settings_search_empty">Tidak ada pengaturan yang cocok dengan “%1$s”</string>
     <string name="recent_search_edit">Ubah “%1$s”</string>

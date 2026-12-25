@@ -295,7 +295,7 @@ fun LibraryScreen(
                 }
                 is UiState.Success -> {
                     val page = state.data
-                    val shelves = page.shelves
+                    val shelves = page.shelves.filterNot { "podcast" in it.title.lowercase() }
                     val playlists = shelves.firstOrNull { it.title == PLAYLISTS }
                         ?.pinnedFirst(pinnedPlaylists)?.items.orEmpty()
                         .filterNot {
@@ -462,7 +462,7 @@ private fun LibraryPill(label: String, selected: Boolean, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .clip(CircleShape)
-            .background(if (selected) Color(0xFF1DB954) else Color(0xFF282828))
+            .background(if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 9.dp),
     ) {
@@ -470,7 +470,7 @@ private fun LibraryPill(label: String, selected: Boolean, onClick: () -> Unit) {
             text = label,
             style = MaterialTheme.typography.labelLarge,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-            color = if (selected) Color.Black else Color.White,
+            color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
         )
     }
@@ -588,7 +588,7 @@ private fun LikedSongsRow(title: String, subtitle: String, onClick: () -> Unit) 
                 .clip(RoundedCornerShape(6.dp))
                 .background(
                     Brush.linearGradient(
-                        listOf(Color(0xFF5038C8), Color(0xFF8E6BE8), Color(0xFFC7B8F5)),
+                        listOf(Color(0xFF1DB954), Color(0xFF0E7A38)),
                     ),
                 ),
             contentAlignment = Alignment.Center,
