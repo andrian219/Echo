@@ -12,7 +12,6 @@ class SearchFilterTest {
     @Test
     fun `library search filter defines correct params and requires auth`() {
         val filter = SearchFilter.LIBRARY
-        assertEquals("Library", filter.label)
         assertEquals("agIYBA==", filter.params)
         assertTrue(filter.requiresAuth)
     }
@@ -33,9 +32,18 @@ class SearchFilterTest {
     }
 
     @Test
-    fun `all filters have distinct non-empty labels`() {
-        val labels = SearchFilter.entries.map { it.label }
-        assertEquals(labels.distinct().size, labels.size)
-        assertTrue(labels.all { it.isNotBlank() })
+    fun `filters are ordered as the search pills show them`() {
+        assertEquals(
+            listOf(
+                SearchFilter.ALL,
+                SearchFilter.SONGS,
+                SearchFilter.ARTISTS,
+                SearchFilter.ALBUMS,
+                SearchFilter.PLAYLISTS,
+                SearchFilter.VIDEOS,
+                SearchFilter.LIBRARY,
+            ),
+            SearchFilter.entries,
+        )
     }
 }

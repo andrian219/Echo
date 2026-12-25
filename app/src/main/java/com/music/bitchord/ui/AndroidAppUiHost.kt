@@ -17,6 +17,10 @@ object AndroidAppUiHost : AppUiHost {
     override val pinnedPlaylists = AppSettings.pinnedPlaylists
     override val librarySort = AppSettings.librarySort
 
+    override fun setLibrarySort(sort: com.music.bitchord.data.settings.LibrarySort) {
+        AppSettings.setLibrarySort(sort)
+    }
+
     @Composable
     override fun downloadedIds(): Set<String> {
         val saved by Downloads.saved.collectAsStateWithLifecycle()

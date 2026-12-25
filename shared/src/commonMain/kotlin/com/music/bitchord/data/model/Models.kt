@@ -460,18 +460,17 @@ sealed interface SearchResult {
 }
 
 enum class SearchFilter(
-    val label: String,
     val params: String?,
     val requiresAuth: Boolean = false,
 ) {
     /** YouTube Music's mixed search page: songs, artists, albums and playlists. */
-    ALL("Semua", null),
-    SONGS("Lagu", "EgWKAQIIAWoKEAkQChAFEAMQBA=="),
-    VIDEOS("Video", "EgWKAQIQAWoKEAkQChAFEAMQBA=="),
-    ALBUMS("Album", "EgWKAQIYAWoKEAkQChAFEAMQBA=="),
-    ARTISTS("Artis", "EgWKAQIgAWoKEAkQChAFEAMQBA=="),
-    PLAYLISTS("Daftar putar", "EgWKAQIoAWoKEAkQChAFEAMQBA=="),
-    LIBRARY("Koleksi", "agIYBA==", requiresAuth = true);
+    ALL(null),
+    SONGS("EgWKAQIIAWoKEAkQChAFEAMQBA=="),
+    ARTISTS("EgWKAQIgAWoKEAkQChAFEAMQBA=="),
+    ALBUMS("EgWKAQIYAWoKEAkQChAFEAMQBA=="),
+    PLAYLISTS("EgWKAQIoAWoKEAkQChAFEAMQBA=="),
+    VIDEOS("EgWKAQIQAWoKEAkQChAFEAMQBA=="),
+    LIBRARY("agIYBA==", requiresAuth = true);
 }
 
 /** A card in a home-feed carousel: either a track (videoId) or an album/playlist (browseId). */

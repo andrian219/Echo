@@ -31,6 +31,9 @@ import com.music.bitchord.data.model.ShelfItem
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.model.artworkAt
 import com.music.bitchord.ui.components.PAGE_GUTTER
+import com.music.bitchord.sharedui.resources.Res
+import com.music.bitchord.sharedui.resources.shelf_listen_again
+import org.jetbrains.compose.resources.stringResource
 import com.music.bitchord.ui.components.SearchPlayingBars
 import com.music.bitchord.ui.components.ShimmerBox
 import com.music.bitchord.ui.components.contextClick
@@ -38,11 +41,11 @@ import com.music.bitchord.ui.components.longPressMenuClickable
 
 /** Spotify's home grid: two compact columns, three rows in view. */
 private const val SPEED_DIAL_COLUMNS = 2
-private const val SPEED_DIAL_ROWS = 3
+private const val SPEED_DIAL_ROWS = 2
 
 private val SPEED_DIAL_GAP = 8.dp
 private val SPEED_DIAL_TILE_SHAPE = RoundedCornerShape(6.dp)
-private val SPEED_DIAL_TILE_HEIGHT = 56.dp
+private val SPEED_DIAL_TILE_HEIGHT = 64.dp
 
 /**
  * The shelves Speed dial is drawn from, by the titles YouTube gives them.
@@ -97,6 +100,16 @@ internal fun SpeedDialShelf(
         modifier = Modifier.padding(horizontal = PAGE_GUTTER, vertical = 4.dp),
         verticalArrangement = Arrangement.spacedBy(SPEED_DIAL_GAP),
     ) {
+        Text(
+            text = stringResource(Res.string.shelf_listen_again),
+            style = MaterialTheme.typography.titleLarge.copy(
+                fontSize = androidx.compose.ui.unit.sp(20),
+                lineHeight = androidx.compose.ui.unit.sp(26),
+            ),
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier.padding(top = 6.dp, bottom = 2.dp),
+        )
         shelf.items.take(SPEED_DIAL_COLUMNS * SPEED_DIAL_ROWS)
             .chunked(SPEED_DIAL_COLUMNS)
             .forEach { row ->
@@ -169,15 +182,25 @@ private fun SpeedDialTile(
             )
             if (showPlaying) SearchPlayingBars(Modifier.align(Alignment.Center))
         }
-        Text(
-            text = item.title,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.W700,
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 10.dp),
-        )
+        Column(Modifier.padding(horizontal = 10.dp)) {
+            Text(
+                text = item.title,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.W700,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (item.subtitle.isNotBlank()) {
+                Text(
+                    text = localizeCardSubtitle(item.subtitle),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
     }
 }
 

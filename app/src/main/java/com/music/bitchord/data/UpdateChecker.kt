@@ -149,10 +149,11 @@ object UpdateChecker {
             context.packageManager.getPackageInfo(context.packageName, 0).versionName
         }.getOrNull() ?: "0"
 
-    /** "echo-v1.3.5" / "v1.3.5" / "1.3.5" → "1.3.5", else null. */
+    /** "echo-v1.41-beta.1" / "v1.3.5" / "1.41" → "1.41.0" style, else null. */
     internal fun versionOf(tag: String): String? {
-        val match = Regex("""(\d+)\.(\d+)\.(\d+)""").find(tag) ?: return null
-        return match.value
+        val match = Regex("""(\d+)\.(\d+)(?:\.(\d+))?""").find(tag) ?: return null
+        val (major, minor, patch) = match.destructured
+        return "$major.$minor.${patch.ifEmpty { "0" }}"
     }
 
     internal fun isNewer(latest: String, installed: String): Boolean {
@@ -163,6 +164,8 @@ object UpdateChecker {
         for (i in 0..2) {
             if (a[i] != b[i]) return a[i] > b[i]
         }
-        return false
+        // Same numbers: the clean release supersedes its own beta, never the
+        // other way round.
+        return "-beta" in installed && "-beta" !in latest
     }
 }

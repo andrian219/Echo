@@ -31,6 +31,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -38,6 +39,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Sort
 import androidx.compose.material3.pulltorefresh.PullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -58,6 +61,7 @@ import com.music.bitchord.data.YtMusicRepository
 import com.music.bitchord.data.model.HomeShelf
 import com.music.bitchord.data.model.LibraryPage
 import com.music.bitchord.data.model.ShelfItem
+import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.model.UiState
 import com.music.bitchord.data.settings.LibrarySort
 import com.music.bitchord.ui.AppUi
@@ -123,8 +127,11 @@ fun LibraryScreen(
     showTitle: Boolean = true,
     /** The head's magnifier: over to the search tab. */
     onSearchClick: () -> Unit = {},
+    /** Listening history, newest first — ranks the Terakhir diputar order. */
+    recentSongs: List<Song> = emptyList(),
 ) {
     val pinnedPlaylists by AppUi.host.pinnedPlaylists.collectAsStateWithLifecycle()
+    val librarySort by AppUi.host.librarySort.collectAsStateWithLifecycle()
     val onDevice = stringResource(Res.string.on_device)
     // Read here, not in the list's DSL below, which is not a composable scope.
     val artistsLabel = stringResource(Res.string.artists)
@@ -180,39 +187,91 @@ fun LibraryScreen(
             }
             if (signedIn) {
                 item(key = "library:pills") {
-                    Row(
+                    LazyRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.padding(
-                            start = PAGE_GUTTER,
-                            end = PAGE_GUTTER,
-                            top = 6.dp,
-                            bottom = 14.dp,
-                        ),
+                        contentPadding = PaddingValues(horizontal = PAGE_GUTTER),
+                        modifier = Modifier.padding(top = 6.dp, bottom = 12.dp),
                     ) {
-                        LibraryPill(
-                            label = stringResource(Res.string.playlist_label),
-                            selected = filter == FILTER_PLAYLISTS,
-                            onClick = {
-                                filter = if (filter == FILTER_PLAYLISTS) null else FILTER_PLAYLISTS
-                            },
+                        item(key = "pill:playlists") {
+                            LibraryPill(
+                                label = stringResource(Res.string.playlist_label),
+                                selected = filter == FILTER_PLAYLISTS,
+                                onClick = {
+                                    filter = if (filter == FILTER_PLAYLISTS) null else FILTER_PLAYLISTS
+                                },
+                            )
+                        }
+                        item(key = "pill:artists") {
+                            LibraryPill(
+                                label = stringResource(Res.string.artists),
+                                selected = filter == FILTER_ARTISTS,
+                                onClick = {
+                                    filter = if (filter == FILTER_ARTISTS) null else FILTER_ARTISTS
+                                },
+                            )
+                        }
+                        item(key = "pill:albums") {
+                            LibraryPill(
+                                label = stringResource(Res.string.albums),
+                                selected = filter == FILTER_ALBUMS,
+                                onClick = {
+                                    filter = if (filter == FILTER_ALBUMS) null else FILTER_ALBUMS
+                                },
+                            )
+                        }
+                        item(key = "pill:songs") {
+                            LibraryPill(
+                                label = stringResource(Res.string.songs),
+                                selected = filter == FILTER_SONGS,
+                                onClick = {
+                                    filter = if (filter == FILTER_SONGS) null else FILTER_SONGS
+                                },
+                            )
+                        }
+                    }
+                }
+                item(key = "library:sort") {
+                    val effective = if (librarySort == LibrarySort.DEFAULT) {
+                        LibrarySort.RECENTLY_PLAYED
+                    } else {
+                        librarySort
+                    }
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                AppUi.host.setLibrarySort(
+                                    when (effective) {
+                                        LibrarySort.RECENTLY_PLAYED -> LibrarySort.TITLE_ASC
+                                        LibrarySort.TITLE_ASC -> LibrarySort.TITLE_DESC
+                                        else -> LibrarySort.RECENTLY_PLAYED
+                                    },
+                                )
+                            }
+                            .padding(horizontal = PAGE_GUTTER, vertical = 8.dp),
+                    ) {
+                        Text(
+                            text = stringResource(
+                                when (effective) {
+                                    LibrarySort.TITLE_ASC -> Res.string.sort_title_ascending
+                                    LibrarySort.TITLE_DESC -> Res.string.sort_title_descending
+                                    else -> Res.string.sort_recently_played
+                                },
+                            ),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onBackground,
+                            modifier = Modifier.weight(1f),
                         )
-                        LibraryPill(
-                            label = stringResource(Res.string.artists),
-                            selected = filter == FILTER_ARTISTS,
-                            onClick = {
-                                filter = if (filter == FILTER_ARTISTS) null else FILTER_ARTISTS
-                            },
-                        )
-                        LibraryPill(
-                            label = stringResource(Res.string.albums),
-                            selected = filter == FILTER_ALBUMS,
-                            onClick = {
-                                filter = if (filter == FILTER_ALBUMS) null else FILTER_ALBUMS
-                            },
+                        Icon(
+                            imageVector = Icons.Rounded.Sort,
+                            contentDescription = stringResource(Res.string.sort_recently_played),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(22.dp),
                         )
                     }
                 }
-            }
             if (!signedIn) {
                 if (links.isNotEmpty()) {
                     item(key = "links") { LibraryLinkList(links = links, onClick = onShelfItemClick) }
@@ -241,6 +300,10 @@ fun LibraryScreen(
                         .filterNot {
                             it.browseId == YtMusicRepository.LIKED_MUSIC || it.browseId == "LM"
                         }
+                        .sortedLibraryItems(librarySort, pinnedPlaylists)
+                    val librarySongs = (page.likedSongs + page.librarySongs)
+                        .distinctBy { it.videoId }
+                        .sortedLibrarySongs(librarySort, recentSongs)
                     if (filter == null || filter == FILTER_PLAYLISTS) {
                         item(key = "library:liked") {
                             val likedTitle = stringResource(Res.string.liked_songs)
@@ -248,10 +311,9 @@ fun LibraryScreen(
                                 .takeIf { it > 0 && page.likedContinuation == null }
                             LikedSongsRow(
                                 title = likedTitle,
-                                subtitle = stringResource(Res.string.playlist_label) +
-                                    (count?.let {
-                                        " • " + stringResource(Res.string.card_songs_format, it.toString())
-                                    } ?: ""),
+                                subtitle = count?.let {
+                                    stringResource(Res.string.card_songs_format, it.toString())
+                                } ?: stringResource(Res.string.playlist_label),
                                 onClick = {
                                     onShelfItemClick(
                                         ShelfItem(
@@ -270,7 +332,11 @@ fun LibraryScreen(
                                 item = item,
                                 subtitle = item.librarySubtitle(
                                     stringResource(Res.string.playlist_label),
-                                ),
+                                ) + if (item.browseId != null && item.browseId in pinnedPlaylists) {
+                                    " • " + stringResource(Res.string.pinned)
+                                } else {
+                                    ""
+                                },
                                 circular = false,
                                 pinned = item.browseId != null && item.browseId in pinnedPlaylists,
                                 onClick = { onShelfItemClick(item) },
@@ -296,6 +362,49 @@ fun LibraryScreen(
                             }
                         }
                     }
+                    if (filter == FILTER_SONGS) {
+                        if (librarySongs.isEmpty()) {
+                            item(key = "library:songs-empty") {
+                                MessageState(stringResource(Res.string.library_songs_empty))
+                            }
+                        }
+                        items(librarySongs, key = { "song:${it.videoId}" }) { song ->
+                            LibraryRow(
+                                item = ShelfItem(
+                                    title = song.title,
+                                    subtitle = song.artist,
+                                    thumbnailUrl = song.thumbnailUrl,
+                                    videoId = song.videoId,
+                                    browseId = null,
+                                ),
+                                subtitle = song.artist,
+                                circular = false,
+                                pinned = false,
+                                onClick = {
+                                    onShelfItemClick(
+                                        ShelfItem(
+                                            title = song.title,
+                                            subtitle = song.artist,
+                                            thumbnailUrl = song.thumbnailUrl,
+                                            videoId = song.videoId,
+                                            browseId = null,
+                                        ),
+                                    )
+                                },
+                                onLongPress = {
+                                    onShelfItemLongPress(
+                                        ShelfItem(
+                                            title = song.title,
+                                            subtitle = song.artist,
+                                            thumbnailUrl = song.thumbnailUrl,
+                                            videoId = song.videoId,
+                                            browseId = null,
+                                        ),
+                                    )
+                                },
+                            )
+                        }
+                    }
                     shelves.filter { it.title != PLAYLISTS }.forEach { shelf ->
                         val shelfFilter = when (shelf.title) {
                             "Artists", "Subscriptions" -> FILTER_ARTISTS
@@ -312,7 +421,7 @@ fun LibraryScreen(
                             }
                             val circular = shelfFilter == FILTER_ARTISTS
                             items(
-                                shelf.items,
+                                shelf.items.sortedLibraryItems(librarySort, emptyList(), recentSongs),
                                 key = { "${shelf.title}:${it.browseId ?: it.title}" },
                             ) { item ->
                                 LibraryRow(
@@ -344,6 +453,7 @@ fun LibraryScreen(
 private const val FILTER_PLAYLISTS = "playlists"
 private const val FILTER_ARTISTS = "artists"
 private const val FILTER_ALBUMS = "albums"
+private const val FILTER_SONGS = "songs"
 
 /** Spotify's filter pill: green with black ink picked, card grey otherwise. */
 @Composable
@@ -753,7 +863,7 @@ private fun HomeShelf.pinnedFirst(pinned: List<String>): HomeShelf {
  * the only option that isn't alphabetical — everything else sorts on it.
  */
 private fun HomeShelf.sortedForLibrary(sort: LibrarySort): HomeShelf = when (sort) {
-    LibrarySort.DEFAULT -> this
+    LibrarySort.DEFAULT, LibrarySort.RECENTLY_PLAYED -> this
     LibrarySort.TITLE_ASC -> copy(items = items.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.title }))
     LibrarySort.TITLE_DESC -> copy(
         items = items.sortedWith(compareByDescending(String.CASE_INSENSITIVE_ORDER) { it.title }),
@@ -762,3 +872,53 @@ private fun HomeShelf.sortedForLibrary(sort: LibrarySort): HomeShelf = when (sor
 
 /** The library feed whose cards are the account's own — see [PlaylistShelf]. */
 private const val PLAYLISTS = YtMusicRepository.PLAYLISTS_SHELF
+
+/**
+ * The main list's order. Pin first always; Terakhir diputar ranks artists and
+ * albums by the newest history entry that names them, everything else keeps
+ * YouTube's own order behind the ranked rows.
+ */
+private fun List<ShelfItem>.sortedLibraryItems(
+    sort: LibrarySort,
+    pinned: List<String>,
+    recentSongs: List<Song> = emptyList(),
+): List<ShelfItem> {
+    val pinnedItems = filter { it.browseId != null && it.browseId in pinned }
+    val rest = filterNot { it in pinnedItems }
+    val sortedRest = when (sort) {
+        LibrarySort.TITLE_ASC ->
+            rest.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.title })
+        LibrarySort.TITLE_DESC ->
+            rest.sortedWith(compareByDescending(String.CASE_INSENSITIVE_ORDER) { it.title })
+        else -> {
+            if (recentSongs.isEmpty()) {
+                rest
+            } else {
+                val rank = HashMap<String, Int>()
+                recentSongs.forEachIndexed { index, song ->
+                    song.artistId?.let { rank.putIfAbsent(it, index) }
+                    song.albumId?.let { rank.putIfAbsent(it, index) }
+                }
+                rest.sortedBy { rank[it.browseId] ?: Int.MAX_VALUE }
+            }
+        }
+    }
+    return pinnedItems + sortedRest
+}
+
+private fun List<Song>.sortedLibrarySongs(
+    sort: LibrarySort,
+    recentSongs: List<Song>,
+): List<Song> = when (sort) {
+    LibrarySort.TITLE_ASC -> sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.title })
+    LibrarySort.TITLE_DESC ->
+        sortedWith(compareByDescending(String.CASE_INSENSITIVE_ORDER) { it.title })
+    else -> {
+        if (recentSongs.isEmpty()) {
+            this
+        } else {
+            val rank = recentSongs.mapIndexed { index, song -> song.videoId to index }.toMap()
+            sortedBy { rank[it.videoId] ?: Int.MAX_VALUE }
+        }
+    }
+}

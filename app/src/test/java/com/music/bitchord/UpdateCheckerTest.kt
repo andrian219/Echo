@@ -23,6 +23,10 @@ class UpdateCheckerTest {
     fun `only a strictly newer version is offered`() {
         assertTrue(UpdateChecker.isNewer("1.3.5", "1.3.4"))
         assertTrue(UpdateChecker.isNewer("1.4.0", "1.3.9"))
+        assertEquals("1.41.0", UpdateChecker.versionOf("echo-v1.41-beta.1"))
+        assertFalse(UpdateChecker.isNewer("1.4.0", "1.41-beta.1"))
+        assertTrue(UpdateChecker.isNewer("1.41", "1.41-beta.1"))
+        assertFalse(UpdateChecker.isNewer("1.41-beta.1", "1.41"))
         assertFalse(UpdateChecker.isNewer("1.3.5", "1.3.5"))
         assertFalse(UpdateChecker.isNewer("1.3.4", "1.3.5"))
     }

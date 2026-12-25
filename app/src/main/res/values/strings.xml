@@ -1570,4 +1570,5 @@
     <string name="auto_play_on_bluetooth_connection">Putar otomatis saat Bluetooth tersambung</string>
     <string name="auto_play_on_bluetooth_connection_subtitle">Melanjutkan pemutaran saat headphone atau speaker Bluetooth tersambung, kecuali kamu menjedanya sendiri</string>
     <string name="app_language_subtitle">Bahasa aplikasi</string>
+    <string name="sort_recently_played">Terakhir diputar</string>
 </resources>

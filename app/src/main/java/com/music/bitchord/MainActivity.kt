@@ -2375,6 +2375,12 @@ private fun BitChordApp(
     // Shared by the Library tab itself and by a shelf's "Show all" page, so a
     // card opens the same way from either.
     val onLibraryItemClick: (ShelfItem) -> Unit = { item ->
+        // A song row in the Koleksi Lagu filter carries no browse id; it plays.
+        if (item.browseId == null) {
+            shelfSong(item)?.let { song ->
+                playRadio(song, QueueSource("Koleksi", PlaybackSourceType.HOME))
+            }
+        }
         item.browseId?.let { id ->
             if (id == SPOTIFY_BROWSE_ID) {
                 navigator.push(AppRoute.Spotify)
@@ -4024,6 +4030,7 @@ private fun BitChordApp(
                                 links = libraryLinks(),
                                 deviceItems = libraryDeviceItems(downloadedReleases) + localPlaylistItems,
                                 onSearchClick = { selectedTab = TAB_SEARCH },
+                                recentSongs = (historyState as? UiState.Success)?.data.orEmpty(),
                             )
                         }
                     }
@@ -6418,6 +6425,7 @@ private fun tween(durationMillis: Int) =
 @Composable
 private fun LibrarySort.localizedLabel(): String = when (this) {
     LibrarySort.DEFAULT -> stringResource(R.string.sort_default)
+    LibrarySort.RECENTLY_PLAYED -> stringResource(R.string.sort_recently_played)
     LibrarySort.TITLE_ASC -> stringResource(R.string.sort_title_ascending)
     LibrarySort.TITLE_DESC -> stringResource(R.string.sort_title_descending)
 }

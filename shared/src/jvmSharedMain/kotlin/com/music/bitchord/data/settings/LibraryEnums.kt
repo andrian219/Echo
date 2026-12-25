@@ -8,6 +8,8 @@ package com.music.bitchord.data.settings
 enum class LibrarySort {
     /** Whatever order the shelf itself arrived in — YouTube Music's own. */
     DEFAULT,
+    /** Ranked by the account's listening history, newest first; pin first. */
+    RECENTLY_PLAYED,
     TITLE_ASC,
     TITLE_DESC,
 }

@@ -207,7 +207,7 @@
     <string name="shelf_hits_today">Hits today</string>
     <string name="shelf_listen_again">Listen again</string>
     <string name="speed_dial">Speed dial</string>
-    <string name="shelf_mixed_for_you">Mixed for you</string>
+    <string name="shelf_mixed_for_you">Radio for you</string>
     <string name="shelf_new_releases">New releases</string>
     <string name="shelf_quick_picks">Quick picks</string>
     <string name="shelf_recents">Recents</string>
@@ -316,4 +316,26 @@
     <string name="queue_selection_remove">Remove</string>
     <string name="queue_add_all_to_playlist">Add all to playlist</string>
     <string name="home_chip_empty">Nothing here for this one right now.</string>
-<string name="app_language">Language</string><string name="app_language_subtitle">App language</string></resources>
+<string name="app_language">Language</string><string name="app_language_subtitle">App language</string>    <string name="greeting_morning">Good morning</string>
+    <string name="greeting_afternoon">Good afternoon</string>
+    <string name="greeting_evening">Good evening</string>
+    <string name="greeting_night">Good evening</string>
+    <string name="greeting_subtitle">Listen to what you like today</string>
+    <string name="chip_all">All</string>
+    <string name="chip_music">Music</string>
+    <string name="radio_for_you">Radio for you</string>
+    <string name="search_filter_all">All</string>
+    <string name="search_filter_songs">Songs</string>
+    <string name="search_filter_artists">Artists</string>
+    <string name="search_filter_albums">Albums</string>
+    <string name="search_filter_playlists">Playlists</string>
+    <string name="search_filter_videos">Videos</string>
+    <string name="search_filter_library">Library</string>
+    <string name="top_result">Top result</string>
+    <string name="search_section_more">More</string>
+    <string name="songs">Songs</string>
+    <string name="sort_recently_played">Recently played</string>
+    <string name="sort_title_ascending">Alphabetical (A to Z)</string>
+    <string name="sort_title_descending">Alphabetical (Z to A)</string>
+    <string name="library_songs_empty">No songs in your library yet.</string>
+</resources>

@@ -1585,4 +1585,5 @@
     <string name="auto_play_on_bluetooth_connection">Auto-play on Bluetooth connection</string>
     <string name="auto_play_on_bluetooth_connection_subtitle">Resumes playback when Bluetooth headphones or a speaker connect, unless you paused it yourself</string>
     
-    <string name="app_language_subtitle">App language</string></resources>
+    <string name="app_language_subtitle">App language</string>    <string name="sort_recently_played">Recently played</string>
+</resources>

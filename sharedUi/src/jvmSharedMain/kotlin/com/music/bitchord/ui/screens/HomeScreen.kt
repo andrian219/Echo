@@ -365,7 +365,7 @@ private fun HomeChipRow(
     ) {
         item(key = "home-chip-all") {
             HomeChipItem(
-                title = "Semua",
+                title = stringResource(Res.string.chip_all),
                 selected = selected == null && !musicPicked,
                 onClick = {
                     tick()
@@ -376,7 +376,7 @@ private fun HomeChipRow(
         }
         item(key = "home-chip-music") {
             HomeChipItem(
-                title = "Musik",
+                title = stringResource(Res.string.chip_music),
                 selected = selected == null && musicPicked,
                 onClick = {
                     tick()
@@ -488,7 +488,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.homeRows(
                 item(key = section.key) {
                     val openItem: (ShelfItem) -> Unit = { item -> onItemClick(item, shelf.title) }
                     if (section.key == speedDialKey) {
-                        val title = stringResource(Res.string.speed_dial)
+                        val title = stringResource(Res.string.shelf_listen_again)
                         SpeedDialShelf(
                             shelf = shelf,
                             title = title,
@@ -706,11 +706,19 @@ private fun HomeTitle(
             modifier = Modifier.padding(bottom = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                text = greeting(),
-                style = MaterialTheme.typography.headlineLarge,
-                color = MaterialTheme.colorScheme.onBackground,
-            )
+            Column {
+                Text(
+                    text = greeting(),
+                    style = MaterialTheme.typography.headlineLarge,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onBackground,
+                )
+                Text(
+                    text = stringResource(Res.string.greeting_subtitle),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             if (replayYear != null) {
                 Spacer(Modifier.width(14.dp))
                 ReplayYearButton(replayYear, height = logoHeight * 0.68f)
@@ -728,14 +736,16 @@ private fun HomeTitle(
 /** The wordmark's height against the heading's font size. */
 private const val LOGO_TO_FONT = 0.9f
 
-/** Spotify-style greeting by local hour, in Indonesian. */
-private fun greeting(): String =
+/** Spotify-style greeting by local hour. */
+@Composable
+private fun greeting(): String = stringResource(
     when (java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)) {
-        in 4..10 -> "Selamat pagi"
-        in 11..14 -> "Selamat siang"
-        in 15..18 -> "Selamat sore"
-        else -> "Selamat malam"
-    }
+        in 4..10 -> Res.string.greeting_morning
+        in 11..14 -> Res.string.greeting_afternoon
+        in 15..18 -> Res.string.greeting_evening
+        else -> Res.string.greeting_night
+    },
+)
 
 /** ic_logo's viewport, 730 x 484. */
 private const val LOGO_ASPECT = 730f / 484f

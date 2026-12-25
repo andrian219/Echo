@@ -95,8 +95,12 @@ jobs:
         $PEMBUKA
 
         ## Yang berubah
-        - Filter Video kembali di pencarian, supaya video YouTube biasa seperti versi speed up dan unggahan penggemar muncul dan bisa diputar audionya.
-        - Echo tetap audio saja; gambar video tidak ditampilkan.
+        - Beranda: sapaan menurut jam, pil Semua/Musik, Dengarkan lagi kisi 2 kolom, Dibuat untukmu, Radio untukmu dari riwayat dan selera lokal.
+        - Cari: riwayat pencarian chip yang bisa dihapus, Hasil teratas besar, saringan Lagu, Artis, Album, Daftar putar, Video (audio saja).
+        - Koleksi: Koleksi Kamu, saringan Daftar Putar, Artis, Album, Lagu, urutan Terakhir diputar, Lagu yang Disukai dan daftar putar disematkan tetap di depan, lagu Koleksi bisa langsung diputar.
+        - Versi beta untuk diuji; rilis resmi menyusul setelah disetujui.
+
+        English: Home, Search, and Library upgrade — greeting, Listen again grid, Made for you and Radio for you; removable search-history chips, big top result, Songs/Artists/Albums/Playlists/Videos filters; Your Library with a Songs filter, Recently played order, and pinned Liked Songs/playlists. Beta for testing.
 
         ## Cara pasang
         Unduh APK di bawah, lalu pasang menimpa versi sebelumnya. Data dan login tetap utuh, tidak perlu menghapus aplikasi terlebih dahulu.

@@ -23,6 +23,9 @@ interface AppUiHost {
     /** How a Library "Show all" grid is ordered. */
     val librarySort: StateFlow<LibrarySort>
 
+    /** Persist a Library sort picked on the Library page itself. */
+    fun setLibrarySort(sort: LibrarySort) {}
+
     /** Video ids of the tracks already downloaded, for the mark on their rows. */
     @Composable
     fun downloadedIds(): Set<String>
