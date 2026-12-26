@@ -95,12 +95,11 @@ jobs:
         $PEMBUKA
 
         ## Yang berubah
-        - Beranda: sapaan menurut jam tanpa lencana REPLAY, pil Semua/Musik, lalu Dengarkan lagi kisi 2 kolom, Dibuat untukmu, dan Radio untukmu selalu di atas; rak lain di bawahnya.
+        - Beranda: sapaan menurut jam, lencana REPLAY'26 dihapus, pil Semua/Musik, lalu Dengarkan lagi kisi 2 kolom, Dibuat untukmu, dan Radio untukmu selalu di atas; rak lain di bawahnya.
         - Cari: kata yang dicari kini tersimpan, riwayat pencarian chip yang bisa dihapus tampil di atas Jelajahi semua, Hasil teratas besar, saringan Lagu, Artis, Album, Daftar putar, Video (audio saja).
         - Koleksi: Koleksi Kamu, saringan Daftar Putar, Artis, Album, Lagu, urutan Terakhir diputar, Lagu yang Disukai dan daftar putar disematkan tetap di depan, lagu Koleksi bisa langsung diputar.
-        - Versi beta untuk diuji; rilis resmi menyusul setelah disetujui.
 
-        English: Home, Search, and Library upgrade — greeting, Listen again grid, Made for you and Radio for you; removable search-history chips, big top result, Songs/Artists/Albums/Playlists/Videos filters; Your Library with a Songs filter, Recently played order, and pinned Liked Songs/playlists. Beta for testing.
+        English: Home, Search, and Library upgrade — greeting with the REPLAY'26 badge removed, Listen again grid, Made for you and Radio for you; removable search-history chips, big top result, Songs/Artists/Albums/Playlists/Videos filters; Your Library with a Songs filter, Recently played order, and pinned Liked Songs/playlists.
 
         ## Cara pasang
         Unduh APK di bawah, lalu pasang menimpa versi sebelumnya. Data dan login tetap utuh, tidak perlu menghapus aplikasi terlebih dahulu.
