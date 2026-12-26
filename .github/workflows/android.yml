@@ -95,8 +95,8 @@ jobs:
         $PEMBUKA
 
         ## Yang berubah
-        - Beranda: sapaan menurut jam, pil Semua/Musik, Dengarkan lagi kisi 2 kolom, Dibuat untukmu, Radio untukmu dari riwayat dan selera lokal.
-        - Cari: riwayat pencarian chip yang bisa dihapus, Hasil teratas besar, saringan Lagu, Artis, Album, Daftar putar, Video (audio saja).
+        - Beranda: sapaan menurut jam tanpa lencana REPLAY, pil Semua/Musik, lalu Dengarkan lagi kisi 2 kolom, Dibuat untukmu, dan Radio untukmu selalu di atas; rak lain di bawahnya.
+        - Cari: kata yang dicari kini tersimpan, riwayat pencarian chip yang bisa dihapus tampil di atas Jelajahi semua, Hasil teratas besar, saringan Lagu, Artis, Album, Daftar putar, Video (audio saja).
         - Koleksi: Koleksi Kamu, saringan Daftar Putar, Artis, Album, Lagu, urutan Terakhir diputar, Lagu yang Disukai dan daftar putar disematkan tetap di depan, lagu Koleksi bisa langsung diputar.
         - Versi beta untuk diuji; rilis resmi menyusul setelah disetujui.
 

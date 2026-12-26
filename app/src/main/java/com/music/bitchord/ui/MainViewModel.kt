@@ -2401,6 +2401,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
      */
     fun searchFor(term: String) {
         _query.value = term
+        recordQuery(term)
         searchSubmitted = true
         _suggestions.value = emptyList()
         _typeaheadResults.value = emptyList()
@@ -2445,9 +2446,23 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
      * Commits the current query text: clears suggestions/typeahead, runs the
      * full search, and records the term in history for future recall.
      */
+    /** Files the searched words themselves, so Cari's empty page can offer them back. */
+    private fun recordQuery(term: String) {
+        val q = term.trim()
+        if (q.isEmpty()) return
+        recordEntity(SearchHistoryEntity(
+            id = "q:$q",
+            title = q,
+            subtitle = "",
+            artworkUrl = null,
+            entityType = EntityType.TRACK,
+        ))
+    }
+
     fun submitSearch() {
         val q = _query.value.trim()
         if (q.isEmpty() || _searchSource.value == SearchSource.LIBRARY) return
+        if (_searchSource.value == SearchSource.YOUTUBE) recordQuery(q)
         searchSubmitted = true
         _suggestions.value = emptyList()
         _typeaheadResults.value = emptyList()

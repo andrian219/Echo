@@ -189,6 +189,11 @@ fun HomeScreen(
      * feed, which is YouTube's category page rather than the listener's Home.
      */
     homeLayout: HomeLayout = HomeLayout.Default,
+    /**
+     * The account's own playlists and liked songs, for Dengarkan lagi when
+     * the feed sends no Listen again / Recents shelf of its own.
+     */
+    listenAgainFallback: List<ShelfItem> = emptyList(),
 ) {
     // YouTube's Listen again drawn as Speed dial, a grid at the head of Home
     // (see [SpeedDialShelf]); off leaves the shelf as the feed's other rows are.
@@ -242,9 +247,11 @@ fun HomeScreen(
                     )
                 }
             }
-            if (onChipSelect != null) {
+            // Echo's Home always carries the Semua/Musik pills under the
+            // greeting, whatever an older install stored.
+            if (title != null && !chipFeed) {
                 item(key = "home-chips") {
-                    HomeChipRow(selectedChip, onChipSelect)
+                    HomeChipRow(selectedChip, onChipSelect ?: {})
                 }
             }
             // Speed dial leads Home once the feed lands (see
@@ -306,7 +313,9 @@ fun HomeScreen(
                         currentSong = currentSong,
                         isPlaying = isPlaying,
                         // A chip's feed is YouTube's page, not the listener's Home.
-                        speedDialGrid = speedDialOn && !chipFeed,
+                        speedDialGrid = !chipFeed,
+                        listenAgainFallback = listenAgainFallback,
+                        pinnedOrder = !chipFeed,
                     )
                     if (loadingMore) feedMoreSkeleton()
                 }
@@ -417,14 +426,11 @@ private val CHIP_SPACING = 8.dp
 private const val CHIP_FILL_ALPHA = 0.1f
 
 /**
- * Home's rows in the listener's order.
- *
- * [shelves] is the feed as it arrived; the layout is an arrangement of keys,
- * so this builds the feed's own order first (Top Picks, the lead shelf, Find
- * Your Mood, the rest) and lets [HomeLayout.arrange] reorder and hide it. A
- * row the layout has never seen stays at the end, in feed order, which is how
- * a shelf YouTube has just added, or a built-in added in a later version,
- * appears without the listener having to opt in.
+ * Home's rows. Echo's own rows lead in the approved order — Dengarkan lagi,
+ * Dibuat untukmu, Radio untukmu — whatever order or visibility an older
+ * install stored, and whatever order the feed sent its shelves in; the
+ * feed's remaining shelves follow in the listener's arranged order. A chip
+ * feed ([pinnedOrder] off) keeps the plain feed order.
  */
 private fun androidx.compose.foundation.lazy.LazyListScope.homeRows(
     shelves: List<HomeShelf>,
@@ -442,87 +448,229 @@ private fun androidx.compose.foundation.lazy.LazyListScope.homeRows(
     currentSong: Song?,
     isPlaying: Boolean,
     speedDialGrid: Boolean,
+    listenAgainFallback: List<ShelfItem> = emptyList(),
+    pinnedOrder: Boolean = false,
 ) {
-    val speedDialKey = if (speedDialGrid) {
-        shelves.firstOrNull { isSpeedDialSource(it.title) && it.items.isNotEmpty() }
-            ?.let { HomeLayout.keyForShelf(it.title, RECENTS_TITLE) }
+    val usable = shelves.filter { it.items.isNotEmpty() }
+    fun key(shelf: HomeShelf) = HomeLayout.keyForShelf(shelf.title, RECENTS_TITLE)
+    val shelfByKey = usable.distinctBy { key(it) }.associateBy { key(it) }
+
+    if (!pinnedOrder) {
+        val natural = buildList {
+            if (onTopPickClick != null) add(HomeSectionPref(HomeLayout.TOP_PICKS, "Top Picks"))
+            usable.forEachIndexed { index, shelf ->
+                add(HomeSectionPref(key(shelf), shelf.title))
+                if (index == 0 && onMoodClick != null) {
+                    add(HomeSectionPref(HomeLayout.FIND_YOUR_MOOD, "Find Your Mood"))
+                }
+            }
+            if (usable.isEmpty() && onMoodClick != null) {
+                add(HomeSectionPref(HomeLayout.FIND_YOUR_MOOD, "Find Your Mood"))
+            }
+        }.distinctBy { it.key }
+        layout.arrange(natural).forEach { section ->
+            homeSection(
+                section, shelfByKey, topPicks, topPicksLoading, listenerName,
+                onTopPickClick, onTopPickLongPress, onMoodClick, onMoodsShowAll,
+                moodSeed, onItemClick, onItemLongPress, currentSong, isPlaying,
+                speedDialKey = null,
+            )
+        }
+        return
+    }
+
+    // Dengarkan lagi: the feed's Listen again / Recents shelf, else the
+    // account's own playlists and liked songs handed in as fallback, else
+    // the feed's first shelf — the grid must not vanish for want of a title.
+    val listenShelf = usable.firstOrNull { isListenAgainShelf(it.title) }
+        ?: listenAgainFallback.takeIf { it.isNotEmpty() }
+            ?.let { HomeShelf(RECENTS_TITLE, it) }
+        ?: usable.firstOrNull()
+    // Dibuat untukmu is Top Picks; only when it built nothing does a feed
+    // shelf stand in, so the row is never simply missing.
+    val madeShelf = if (topPicks.isNullOrEmpty() && !topPicksLoading) {
+        usable.firstOrNull { it !== listenShelf && isMadeForYouShelf(it.title) }
+            ?: usable.firstOrNull { it !== listenShelf && !isRadioShelf(it.title) }
     } else {
         null
     }
-    val natural = buildList {
-        if (onTopPickClick != null) {
-            add(HomeSectionPref(HomeLayout.TOP_PICKS, "Top Picks"))
+    val radioShelf = usable.firstOrNull {
+        it !== listenShelf && it !== madeShelf && isRadioShelf(it.title)
+    } ?: usable.firstOrNull { it !== listenShelf && it !== madeShelf }
+    val pinnedKeys = listOfNotNull(listenShelf, radioShelf, madeShelf)
+        .mapTo(HashSet()) { key(it) }
+
+    listenShelf?.let { shelf ->
+        item(key = "home:listen-again") {
+            val title = stringResource(Res.string.shelf_listen_again)
+            SpeedDialShelf(
+                shelf = shelf,
+                title = title,
+                onItemClick = { item -> onItemClick(item, title) },
+                onItemLongPress = onItemLongPress,
+                currentSong = currentSong,
+                isPlaying = isPlaying,
+            )
         }
-        shelves.forEachIndexed { index, shelf ->
-            add(HomeSectionPref(HomeLayout.keyForShelf(shelf.title, RECENTS_TITLE), shelf.title))
-            // Find Your Mood follows the lead shelf, as on Apple Music's Home.
-            if (index == 0 && onMoodClick != null) {
-                add(HomeSectionPref(HomeLayout.FIND_YOUR_MOOD, "Find Your Mood"))
+    }
+    when {
+        !topPicks.isNullOrEmpty() && onTopPickClick != null -> item(key = "top-picks") {
+            TopPicksShelf(
+                picks = topPicks,
+                listenerName = listenerName,
+                onClick = onTopPickClick,
+                onLongPress = onTopPickLongPress,
+            )
+        }
+        topPicks == null && topPicksLoading && onTopPickClick != null -> topPicksSkeleton()
+        madeShelf != null -> item(key = "home:made-for-you") {
+            Shelf(
+                shelf = madeShelf.copy(title = stringResource(Res.string.top_picks_for_you)),
+                onItemClick = { item -> onItemClick(item, madeShelf.title) },
+                onItemLongPress = onItemLongPress,
+                currentSong = currentSong,
+                isPlaying = isPlaying,
+                largeHeader = true,
+            )
+        }
+    }
+    radioShelf?.let { shelf ->
+        item(key = "home:radio-for-you") {
+            Shelf(
+                shelf = shelf.copy(
+                    title = stringResource(Res.string.radio_for_you),
+                    layout = ShelfLayout.CARDS,
+                ),
+                onItemClick = { item -> onItemClick(item, shelf.title) },
+                onItemLongPress = onItemLongPress,
+                currentSong = currentSong,
+                isPlaying = isPlaying,
+                largeHeader = true,
+            )
+        }
+    }
+    if (onMoodClick != null) {
+        item(key = "find-your-mood") {
+            FindYourMoodShelf(onMoodClick, onMoodsShowAll, moodSeed)
+        }
+    }
+    // The feed's remaining shelves, in the listener's arranged order.
+    val natural = usable
+        .filter { key(it) !in pinnedKeys }
+        .map { HomeSectionPref(key(it), it.title) }
+        .distinctBy { it.key }
+    layout.arrange(natural).forEach { section ->
+        homeSection(
+            section, shelfByKey, topPicks, topPicksLoading, listenerName,
+            onTopPickClick, onTopPickLongPress, onMoodClick, onMoodsShowAll,
+            moodSeed, onItemClick, onItemLongPress, currentSong, isPlaying,
+            speedDialKey = null,
+        )
+    }
+}
+
+/** One arranged Home section: Top Picks, Find Your Mood, or a feed shelf. */
+private fun androidx.compose.foundation.lazy.LazyListScope.homeSection(
+    section: HomeSectionPref,
+    shelfByKey: Map<String, HomeShelf>,
+    topPicks: List<TopPick>?,
+    topPicksLoading: Boolean,
+    listenerName: String?,
+    onTopPickClick: ((TopPick, String) -> Unit)?,
+    onTopPickLongPress: ((TopPick) -> Unit)?,
+    onMoodClick: ((TopPickMood, String) -> Unit)?,
+    onMoodsShowAll: () -> Unit,
+    moodSeed: Int,
+    onItemClick: (ShelfItem, String) -> Unit,
+    onItemLongPress: ((ShelfItem) -> Unit)?,
+    currentSong: Song?,
+    isPlaying: Boolean,
+    speedDialKey: String?,
+) {
+    when (section.key) {
+        HomeLayout.TOP_PICKS -> when {
+            !topPicks.isNullOrEmpty() && onTopPickClick != null -> item(key = "top-picks") {
+                TopPicksShelf(
+                    picks = topPicks,
+                    listenerName = listenerName,
+                    onClick = onTopPickClick,
+                    onLongPress = onTopPickLongPress,
+                )
+            }
+            topPicks == null && topPicksLoading -> topPicksSkeleton()
+        }
+        HomeLayout.FIND_YOUR_MOOD -> if (onMoodClick != null) {
+            item(key = "find-your-mood") {
+                FindYourMoodShelf(onMoodClick, onMoodsShowAll, moodSeed)
             }
         }
-        if (shelves.isEmpty() && onMoodClick != null) {
-            add(HomeSectionPref(HomeLayout.FIND_YOUR_MOOD, "Find Your Mood"))
-        }
-    }.distinctBy { it.key }
-    // The feed already avoids repeat titles, but a duplicate key must never
-    // reach the lazy list: two items with one key would crash on scroll.
-    val shelfByKey = shelves.distinctBy { HomeLayout.keyForShelf(it.title, RECENTS_TITLE) }
-        .associateBy { HomeLayout.keyForShelf(it.title, RECENTS_TITLE) }
-    layout.arrange(natural).withSpeedDialLeading(speedDialKey, layout).forEach { section ->
-        when (section.key) {
-            HomeLayout.TOP_PICKS -> when {
-                !topPicks.isNullOrEmpty() -> item(key = "top-picks") {
-                    TopPicksShelf(
-                        picks = topPicks,
-                        listenerName = listenerName,
-                        onClick = onTopPickClick!!,
-                        onLongPress = onTopPickLongPress,
+        else -> shelfByKey[section.key]?.let { shelf ->
+            item(key = section.key) {
+                val openItem: (ShelfItem) -> Unit = { item -> onItemClick(item, shelf.title) }
+                if (section.key == speedDialKey) {
+                    val title = stringResource(Res.string.shelf_listen_again)
+                    SpeedDialShelf(
+                        shelf = shelf,
+                        title = title,
+                        onItemClick = { item -> onItemClick(item, title) },
+                        onItemLongPress = onItemLongPress,
+                        currentSong = currentSong,
+                        isPlaying = isPlaying,
                     )
-                }
-                topPicks == null && topPicksLoading -> topPicksSkeleton()
-            }
-            HomeLayout.FIND_YOUR_MOOD -> item(key = "find-your-mood") {
-                FindYourMoodShelf(onMoodClick!!, onMoodsShowAll, moodSeed)
-            }
-            else -> shelfByKey[section.key]?.let { shelf ->
-                item(key = section.key) {
-                    val openItem: (ShelfItem) -> Unit = { item -> onItemClick(item, shelf.title) }
-                    if (section.key == speedDialKey) {
-                        val title = stringResource(Res.string.shelf_listen_again)
-                        SpeedDialShelf(
-                            shelf = shelf,
-                            title = title,
-                            onItemClick = { item -> onItemClick(item, title) },
-                            onItemLongPress = onItemLongPress,
-                            currentSong = currentSong,
-                            isPlaying = isPlaying,
-                        )
-                    // Listen again and Quick picks are lists on the web player,
-                    // as Recents is here: one pager for all three.
-                    } else if (shelf.layout == ShelfLayout.LIST ||
-                        shelf.title.equals(RECENTS_TITLE, ignoreCase = true)
-                    ) {
-                        RecentShelf(
-                            shelf = shelf,
-                            onItemClick = openItem,
-                            onItemLongPress = onItemLongPress,
-                            currentSong = currentSong,
-                            isPlaying = isPlaying,
-                        )
-                    } else {
-                        Shelf(
-                            shelf = shelf,
-                            onItemClick = openItem,
-                            onItemLongPress = onItemLongPress,
-                            currentSong = currentSong,
-                            isPlaying = isPlaying,
-                            largeHeader = true,
-                        )
-                    }
+                } else if (shelf.layout == ShelfLayout.LIST ||
+                    shelf.title.equals(RECENTS_TITLE, ignoreCase = true)
+                ) {
+                    RecentShelf(
+                        shelf = shelf,
+                        onItemClick = openItem,
+                        onItemLongPress = onItemLongPress,
+                        currentSong = currentSong,
+                        isPlaying = isPlaying,
+                    )
+                } else {
+                    Shelf(
+                        shelf = shelf,
+                        onItemClick = openItem,
+                        onItemLongPress = onItemLongPress,
+                        currentSong = currentSong,
+                        isPlaying = isPlaying,
+                        largeHeader = true,
+                    )
                 }
             }
         }
     }
+}
+
+/** Listen again under any of its feed names, Recents included. */
+private fun isListenAgainShelf(title: String): Boolean {
+    val trimmed = title.trim()
+    return isSpeedDialSource(trimmed) ||
+        trimmed.equals(RECENTS_TITLE, ignoreCase = true) ||
+        trimmed.equals("Recently played", ignoreCase = true) ||
+        trimmed.equals("Baru diputar", ignoreCase = true) ||
+        trimmed.equals("Terakhir diputar", ignoreCase = true)
+}
+
+/** The mixes shelf Radio untukmu is drawn from, under its feed names. */
+private fun isRadioShelf(title: String): Boolean {
+    val trimmed = title.trim()
+    return trimmed.equals("Mixed for you", ignoreCase = true) ||
+        trimmed.equals("Campuran untukmu", ignoreCase = true) ||
+        trimmed.equals("Mix lagu", ignoreCase = true) ||
+        trimmed.equals("Song mixes", ignoreCase = true) ||
+        trimmed.equals("Your mixes", ignoreCase = true) ||
+        trimmed.contains("mix", ignoreCase = true)
+}
+
+/** A personalised feed shelf that can stand in for Dibuat untukmu. */
+private fun isMadeForYouShelf(title: String): Boolean {
+    val trimmed = title.trim()
+    return trimmed.equals("Featured playlists for you", ignoreCase = true) ||
+        trimmed.equals("For you", ignoreCase = true) ||
+        trimmed.equals("Untukmu", ignoreCase = true) ||
+        trimmed.equals("Quick picks", ignoreCase = true) ||
+        trimmed.equals("Pilihan cepat", ignoreCase = true)
 }
 
 /**

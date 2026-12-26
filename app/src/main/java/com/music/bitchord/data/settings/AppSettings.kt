@@ -1151,6 +1151,12 @@ object AppSettings {
         preferMusicOnly.value = true
         hideHomeVideos.value = true
         homeSpeedDial.value = true
+        // Echo's Home always leads with the Semua/Musik pills, Dengarkan
+        // lagi and Dibuat untukmu; an older install may have stored these
+        // rows hidden, which left Home starting at the raw feed shelves.
+        hideHomeChips.value = false
+        hideRecents.value = false
+        hideTopPicks.value = false
         highPerformanceMode.value = false
         playerTheme.value = PlayerTheme.DEFAULT
         signatureApiEnabled.value = false

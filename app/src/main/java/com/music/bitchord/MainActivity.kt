@@ -1024,6 +1024,28 @@ private fun BitChordApp(
     val selectedMoodGenre by viewModel.selectedMoodGenre.collectAsStateWithLifecycle()
     val moodGenreShelves by viewModel.moodGenreShelves.collectAsStateWithLifecycle()
     val libraryState by viewModel.library.collectAsStateWithLifecycle()
+    // Dengarkan lagi's fallback when the feed sends no Listen again shelf:
+    // the account's own playlists first, then liked songs.
+    val listenAgainFallback = remember(libraryState) {
+        val page = (libraryState as? UiState.Success)?.data
+        if (page == null) {
+            emptyList()
+        } else {
+            val playlists = page.shelves.flatMap { it.items }
+                .filter { it.browseId != null }
+            val liked = page.likedSongs.map { song ->
+                ShelfItem(
+                    title = song.title,
+                    subtitle = song.artist,
+                    thumbnailUrl = song.thumbnailUrl,
+                    videoId = song.videoId,
+                    browseId = null,
+                    isVideo = song.isVideo,
+                )
+            }
+            (playlists + liked).distinctBy { it.browseId ?: it.videoId }.take(8)
+        }
+    }
     val filter by viewModel.filter.collectAsStateWithLifecycle()
     val searchSource by viewModel.searchSource.collectAsStateWithLifecycle()
     val libraryResults by viewModel.libraryResults.collectAsStateWithLifecycle()
@@ -2648,19 +2670,6 @@ private fun BitChordApp(
     val replayYear = com.music.bitchord.ui.replay.year.rememberReplayYear(
         active = selectedTab == TAB_HOME || yearStoryOpen,
     )
-    val replayYearDescription = replayYear?.let {
-        stringResource(R.string.replay_year_open, it.year.toString())
-    }
-    val replayYearBadge = remember(replayYear, replayYearDescription) {
-        replayYear?.let { year ->
-            com.music.bitchord.ui.screens.ReplayYearBadge(
-                year = year.year,
-                artworkUrl = year.data.summary.songs.firstOrNull()?.song?.thumbnailUrl,
-                contentDescription = replayYearDescription.orEmpty(),
-                onOpen = { yearStoryOpen = true },
-            )
-        }
-    }
     // The story has its own soundtrack: whatever was playing stops for it, and
     // stays stopped after, rather than coming back in under the last card.
     LaunchedEffect(yearStoryOpen) { if (yearStoryOpen) controller?.pause() }
@@ -3726,8 +3735,11 @@ private fun BitChordApp(
                                 onMoodsShowAll = { navigator.push(AppRoute.Moods) },
                                 // Nothing on Home is seen while the greeting covers it.
                                 artworkMotion = artworkMotion,
-                                replayYear = replayYearBadge,
+                                // No REPLAY'26 badge on Home; Replay itself
+                                // stays reachable from Koleksi.
+                                replayYear = null,
                                 homeLayout = homeLayout,
+                                listenAgainFallback = listenAgainFallback,
                                 onTopPickLongPress = { pick ->
                                     pick.browseId?.let { browseId ->
                                         onShelfLongPress(
@@ -3884,8 +3896,10 @@ private fun BitChordApp(
                                     // Tap a history entity: navigate to it or play it directly.
                                     // Do NOT recordEntity here — tapping an existing history item
                                     // must not update its timestamp and push it to the top.
-                                    when (entity.entityType) {
-                                        EntityType.TRACK -> {
+                                    when {
+                                        // A remembered query runs the search again.
+                                        entity.id.startsWith("q:") -> viewModel.searchFor(entity.title)
+                                        entity.entityType == EntityType.TRACK -> {
                                             // Play the track by its video id
                                             playRadio(
                                                 com.music.bitchord.data.model.Song(
@@ -3897,7 +3911,7 @@ private fun BitChordApp(
                                                 QueueSource(entity.title, PlaybackSourceType.SEARCH),
                                             )
                                         }
-                                        EntityType.ALBUM, EntityType.ARTIST, EntityType.PLAYLIST, EntityType.OTHER -> {
+                                        else -> {
                                             viewModel.openDetail(
                                                 browseId = entity.id,
                                                 title = entity.title,
